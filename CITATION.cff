@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "Please cite this work if you use the generator, proof, or verification code."
+type: software
+title: "An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log² n) Seed Length"
+authors:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed"
+license: CC-BY-4.0
+abstract: >-
+  For every fixed integer b >= 1, the generator uses
+  O_b(log²(2n) / log log(4n)) uniform seed bits and approximates the
+  acceptance probability of every ordered binary read-once branching
+  program of length n and width at most four to within 2^(-b).
+  The programs share a known variable order. Computing one output bit
+  takes time polynomial in log(2n) and space linear in the seed length.
+  The software includes a reference coordinate decoder and a standalone
+  set of exact finite checks.
+keywords:
+  - pseudorandom generators
+  - read-once branching programs
+  - derandomization
+  - small-bias spaces
+  - computational complexity

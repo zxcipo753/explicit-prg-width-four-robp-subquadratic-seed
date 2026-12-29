@@ -1,0 +1,41 @@
+{
+  "title": "An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log² n) Seed Length",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "publication_date": "2026-12-30",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "type": "ContactPerson",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "description": "For every fixed integer b ≥ 1, we construct an explicit pseudorandom generator with seed length O_b(log²(2n) / log log(4n)) and two-sided error at most 2⁻ᵇ for all length-n ordered binary read-once branching programs of width at most four. The programs share a known variable order. Each output bit is computable in time polynomial in log(2n) and space linear in the seed length. A signed expansion expresses the acceptance indicator on an interval with two well-separated transition rows in terms of three-state computations and excursions between two distinguished states. A second-moment estimate preserves the factor given by the fair probability of the excursions. Sparse resampling at geometrically spaced rates controls products of permutations by recursion on disjoint untouched intervals.",
+  "keywords": [
+    "pseudorandom generators",
+    "read-once branching programs",
+    "derandomization",
+    "small-bias spaces",
+    "computational complexity"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}
