@@ -1,11 +1,13 @@
-"""Reference bit decoder for fixed-error ordered width-four branching programs.
+"""Bit decoder for ordered width-four branching programs, with error 2**(-b).
 
-Call seed_length(n, b) and output_bit(n, b, seed, i) with b >= 1.
-The integer seed uses low bits first and the output index i starts at zero.
-The bound is asymptotic. Feasible lengths use the finite-range fallback.
+All seeds are ordinary uniform bits. The paper gives the uniform seed bound.
+For practical lengths the conservative cutoff chooses an ordinary XOR tree
+or direct bits. The large-length sampler is implemented separately below.
+The field sampler and the two trees are specified in Section 2.
 """
 
 from math import isqrt
+from typing import NamedTuple
 
 
 def ceil_log(n):
@@ -16,19 +18,48 @@ def power_ceiling(n):
     return 1 << ceil_log(n)
 
 
-def parameters(b):
-    """The constants of the sampler, kept separate from any input program."""
+class Bounds(NamedTuple):
+    beta: int
+    depth: int
+    words: int
+    c: int
+    budget: int
+    retained: int
+    nu: int
+    truncation: int
+    a: int
+    moment: int
+    row: int
+    base: int
+
+
+def depth_for(b):
+    """Least h with 8**(h-1) * (h-1)! >= 2**(2*b+60)."""
     if b < 1:
         raise ValueError("b must be a positive integer")
-    h = 2 * b + 50
-    words = h + 1
-    c = 24 * h + 100
-    cap = 256 * (c + 2 * words + 10)
-    nu = 128 * words * (cap + 2)
-    d = 1024 * (nu + c + 10)
-    a = 2000 * (d + nu + words + c + 1)
-    precision = 100 * (a + 1)
-    return h, words, c, cap, nu, d, a, precision
+    h, mass = 1, 1
+    while mass.bit_length() <= 2 * b + 60:
+        mass *= 8 * h
+        h += 1
+    return h
+
+
+def parameters(b, g):
+    if g < 1:
+        raise ValueError("g must be positive")
+    beta = 2 * b + 50
+    h = depth_for(b)
+    m = h + 1
+    c = 64 * beta
+    budget = 4 * (c + m + 10)
+    retained = 8 * (budget + c + 2 * m + 10)
+    nu = (1 << 20) * (budget + 2 * m + 1)
+    d = 1024 * (nu + retained + 1)
+    a = 2048 * (d + nu + retained + 1)
+    k = 128 * ((a + g + 20 + g - 1) // g)
+    row = 4096 * (h + k)
+    base = 100 * (a + row + 1)
+    return Bounds(beta, h, m, c, budget, retained, nu, d, a, k, row, base)
 
 
 def multiply(x, y, t):
@@ -129,22 +160,34 @@ def mask_fields(n, L, g, precision):
         yield l, sb_length(n * l, precision * L), sb_length(n, precision * L)
 
 
-def layout(n, b):
-    if n < 1:
-        raise ValueError("n must be positive")
-    h, _, _, _, _, _, a, precision = parameters(b)
+def sampler_layout(n, b):
+    """Internal large-length layout. The choice of branch is made by layout."""
     L = ceil_log(2 * n)
     g = L.bit_length() - 1
-    if g < (1 << 20) + 10 * a:
-        sizes = tree_sizes(L - 1, b + L + 5)
-        return min(n, sizes[-1]), sizes, 0, None
-    t = power_ceiling((precision + 2) * L)
-    sizes = tree_sizes(L - 1, h + 20 + 2 * g, t)
-    rounds, width, fill = restriction_fields(n, L, precision)
+    if g < 8:
+        raise ValueError("the sparse schedule requires g >= 8")
+    p = parameters(b, g)
+    t = power_ceiling((p.base + 2) * L)
+    sizes = tree_sizes(L - 1, p.beta + 20 + 2 * g, t)
+    rounds, width, fill = restriction_fields(n, L, p.base)
     bits = 2 * rounds * width + fill + sizes[-1]
-    for _, mask_size, row_size in mask_fields(n, L, g, precision):
+    for _, mask_size, row_size in mask_fields(n, L, g, p.row):
         bits += mask_size + row_size
-    return bits, sizes, t, (L, g, precision, rounds, width, fill)
+    return bits, sizes, t, (L, g, p.row, rounds, width, fill)
+
+
+def layout(n, b):
+    if not isinstance(n, int) or not isinstance(b, int) or n < 1 or b < 1:
+        raise ValueError("n and b must be positive integers")
+    if b >= n:
+        return n, None, 0, None
+    L = ceil_log(2 * n)
+    g = L.bit_length() - 1
+    # The preliminary bound avoids computing a huge factorial on fallback.
+    if g >= (1 << 20) and b <= g * g and depth_for(b) <= g:
+        return sampler_layout(n, b)
+    sizes = tree_sizes(L - 1, b + L + 5)
+    return min(n, sizes[-1]), sizes, 0, None
 
 
 def seed_length(n, b):
@@ -152,8 +195,11 @@ def seed_length(n, b):
 
 
 def output_bit(n, b, seed, i):
-    """Return coordinate i without computing or storing the other outputs."""
-    bits, sizes, t, fields = layout(n, b)
+    return _decode(n, seed, i, layout(n, b))
+
+
+def _decode(n, seed, i, plan):
+    bits, sizes, t, fields = plan
     if not 0 <= i < n:
         raise IndexError("output index outside [0,n)")
     if seed < 0 or seed.bit_length() > bits:
@@ -185,4 +231,3 @@ def output_bit(n, b, seed, i):
         if not sb_slice(mask, mask_size // 2, i * l, l):
             value ^= field_bit(row, i + 1, row_size // 2)
     return value ^ tree_bit(seed, sizes, i, t)
-

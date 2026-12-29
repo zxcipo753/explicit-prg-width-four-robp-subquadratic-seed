@@ -1,25 +1,41 @@
 # An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with $o(\log^2 n)$ Seed Length
 
-**Qian Peng** and **Peiwei Wu**  
+Qian Peng and Peiwei Wu · December 30, 2026 · Release 1.1.0  
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Paper](main.pdf) · [LaTeX source](main.tex) · [Reference decoder](generator.py) · [Finite checks](verify.py) · [Repository](https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed)
+[Paper](main.pdf) · [LaTeX source](main.tex) · [Decoder](generator.py) · [Finite checks](verify.py) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25762111) · [Repository](https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed)
 
 ## Result
 
-Fix an integer $b\ge 1$. A single unweighted generator works for every binary read-once branching program $P$ of length $n\ge 1$ and width at most four in the same known order. With $U_j$ uniform on $j$ bits, Theorem 1.1 gives
+For any positive integers $n,b$, one unweighted generator simultaneously approximates the acceptance probability of every binary length-$n$ read-once branching program of width at most four in a common known order. The transition tables, start state and accepting set are arbitrary. With $U_j$ uniform on $j$ bits, Theorem 1.1 gives
 
 $$
-\left|\Pr[P(G_{n,b}(U_s))=1]-\Pr[P(U_n)=1]\right|\le 2^{-b},
-\qquad
-s=O_b\!\left(\frac{\log^2(2n)}{\log\log(4n)}\right).
+\left|\Pr[P(G_{n,b}(U_s))=1]-\Pr[P(U_n)=1]\right|\le 2^{-b}.
 $$
 
-One output bit takes time polynomial in $\log(2n)$ and space linear in the seed length. The constant depends on $b$. The theorem allows arbitrary transition tables, including singular maps and arbitrarily long stretches of permutations. It makes no claim of a subquadratic bound in $\log n$ for unknown reading order or inverse-polynomial error.
+Set $L=\lceil\log_2(2n)\rceil$ and $g=\lfloor\log_2 L\rfloor$. Let $h$ be the least positive integer with $8^{h-1}(h-1)!\ge 2^{2b+60}$.
 
-Section 1.2 specifies the sampler. Section 4 explains how one recursive comparison handles several untouched permutation intervals. Section 6 shows why comparing two translated copies retains a factor proportional to the probability of an excursion. Sections 7 and 8 use this estimate to approximate the acceptance probability from both sides.
+| Range | Uniform seed length |
+| --- | --- |
+| $h\le g$ | $O(hL^2/(1+g))$ |
+| $h>g$ | $O(\min\{n,L(L+b)\})$ |
+| Fixed $b$ | $O_b(\log^2(2n)/\log\log(4n))$ |
+| $b=\lceil A\log_2 L\rceil$ for fixed $A>0$ and large $n$ | $O_A(L^2/\log_2(2g))$ for error at most $L^{-A}$ |
 
-## Compute one bit
+The seed length is $o(L^2)$ whenever $b=o(g\log_2(2g))$. At error $1/n$ the construction still uses quadratic order in $L$. A coordinate takes time polynomial in $L+b$ and $O(s)$ work bits with random access to the seed.
+
+## Reading the proof
+
+Section 1.2 specifies the sampler. Sections 4–5 keep literal probabilities in the resampling estimate and share one suffix budget across the three-state computations. Section 6 uses a second moment to preserve the excursion probability. The order of the excursions gives a factorial saving in Section 7. Section 8 completes the two-sided comparison.
+
+The entropy results have additional hypotheses.
+
+- Theorem 10.1 bounds the cost of an absolute counter estimate on every support of the prescribed sizes. The exposure can vary with the support. At logarithmic precision this method can require $\Omega(L^2)$ seed bits.
+- Theorem 11.1 fixes one output law on a complete $q$-ary interval tree of depth $D_0=\lfloor\log_q n\rfloor$. At every internal node, for every child and every tuple of nonzero sibling parities, there must exist a subcoupling of mass at least $1/2$ with both marginals dominated by the node law. Each pair differs in exactly one bit of that child and preserves the specified sibling answers. The subcoupling may depend on the node, child and parities. For $L\le q\le L^2$ and large $n$ the seed then has at least $qD_0/100$ bits.
+
+Section 11.3 derives the tree property at $q=hL$ for the main sampler. Section 12 explains why scalar fooling alone implies neither resampling requirement. The subquadratic seed problem at error $1/n$ remains open here.
+
+## Compute a coordinate
 
 Use Python 3.8 or later. Both programs use only the standard library. From this directory, run
 
@@ -28,44 +44,41 @@ python3 -B - <<'PY'
 from generator import seed_length, output_bit
 
 n, b = 1024, 4
-s = seed_length(n, b)
 seed = 13
-print(s)
+print(seed_length(n, b))
 print(output_bit(n, b, seed, 0))
 PY
 ```
 
-The example prints `641` and `1` on successive lines. The fixed seed makes the example reproducible. To sample a row, draw one integer uniformly from $0$ through $2^s-1$ and reuse it for every index $0\le i<n$. Seed fields are read from low to high bits. Appendix A.4 specifies the coordinate convention.
+The example prints `641` and `1` on successive lines. For a random output draw one uniform integer in $[0,2^s)$ and reuse it for every index `i` from `0` through `n-1`. Seed fields are read from low to high bits. Appendix A.4 gives the coordinate conventions.
 
-The cutoff in Section 1.2 is deliberately large. Feasible lengths use the finite-range tree in Section 2.2. When this would cost at least $n$ bits, the decoder returns the input seed itself. Timings in this range do not measure the asymptotic construction.
+The main sampler has a deliberately large cutoff of $g\ge 2^{20}$ and additional parameter tests. Feasible input lengths use the ordinary XOR tree or direct copying. If the ordinary tree would consume at least $n$ seed bits, the output is the seed itself.
 
-## Reproduce the checks
+## Check and rebuild
 
-Check the distributed files before rebuilding. On macOS run `shasum -a 256 -c SHA256SUMS.txt`. On systems with GNU Coreutils use `sha256sum -c SHA256SUMS.txt`. The manifest covers the paper, its source, both programs, this guide and the citation file. It excludes itself and the hidden archive metadata.
+Run the checksum check on the distributed files before recompiling. The manifest covers the paper, source, both Python files, this guide and the citation file. On systems with GNU Coreutils, `sha256sum -c SHA256SUMS.txt` is equivalent.
 
 ```sh
-python3 verify.py
+shasum -a 256 -c SHA256SUMS.txt
+OMP_NUM_THREADS=1 python3 -I -B verify.py
 ```
 
-A successful run ends with `All finite checks passed.` and exits with status 0. The verifier is standalone and does not import the decoder.
+Keep `generator.py` beside `verify.py`. The verifier checks the SHA-256 digest of that decoder and loads the checked bytes even in isolated mode. A successful run prints 26 lines beginning with `PASS`, ends with `All finite checks passed.` and exits with status 0. Counts refer to different kinds of cases.
 
-| Paper location | What the script checks |
+| Location | Selected finite checks |
 | --- | --- |
-| Sections 2–3 | Shifted leaf polynomials in a degree-four field and all 243 partial assignments of a five-step program in the stopped Fourier expansion |
-| Section 4 | Mixed Walsh averages, signed projections, 3,372 permutation interiors and 7,872 mask configurations |
-| Section 5 | Exceptional-gap descriptions on 3,840 tapes, affine bridge examples, group projections, reflection identities and subset truncations |
-| Sections 6–8 | A finite convolution estimate, excursion budgets, contracting cuts and 16,128 terminal rows of the signed telescope |
-| Appendix A | Selected numerical inequalities at 312 parameter settings |
+| Sections 2–4 | Indexed leaf parities, stopped Fourier expansions, 768 untouched-literal comparisons, permutation interiors and mask counts |
+| Sections 5–8 | 3,584 shared-budget identities, six list truncations, affine bridges, signed telescope and factorial remainders |
+| Sections 9–12 | Counter spectra on 6, 12 and 18 bits, weighted edges, 167 matching and quantifier checks, 21,024 scalar evaluations, nine joint laws and 243 lifted subcouplings |
+| Appendix A | Decoder clipping at 641 bits, ordinary tree paths, a reduced layout with all field types, three unscaled layout sizes and 1,584 parameter checks |
 
-These checks use integer and rational arithmetic. The all-length result and the running-time and space bounds rely on the mathematical proof. The reflection example checks an XOR identity without certifying small bias. The script does not exercise the large-length construction end to end.
+The reduced layout deliberately sets $n=7,L=4,g=8$ and bypasses the public branch decision. The three full size calculations at $L=256,278,534$ do not allocate the corresponding fields. The all-length proof, the entropy bounds and the resource estimates are analytic. The checks do not exercise the public main branch end to end.
 
-## Build and cite
-
-The bibliography is included in the source. To rebuild a separate copy with Tectonic, run
+The bibliography is included in the LaTeX source. To rebuild separately with Tectonic, run
 
 ```sh
 mkdir -p build
 tectonic --outdir build main.tex
 ```
 
-The [citation file](CITATION.cff) identifies the software release. The [archive metadata](.zenodo.json) describes the preprint. Release 1.0.0 is dated December 30, 2026 and licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The [citation file](CITATION.cff) identifies the software. The [Zenodo metadata](.zenodo.json) describes the preprint. The license is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

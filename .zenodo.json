@@ -2,7 +2,7 @@
   "title": "An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log² n) Seed Length",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publication_date": "2026-12-30",
   "license": "cc-by-4.0",
   "language": "eng",
@@ -23,7 +23,7 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "For every fixed integer b ≥ 1, we construct an explicit pseudorandom generator with seed length O_b(log²(2n) / log log(4n)) and two-sided error at most 2⁻ᵇ for all length-n ordered binary read-once branching programs of width at most four. The programs share a known variable order. Each output bit is computable in time polynomial in log(2n) and space linear in the seed length. A signed expansion expresses the acceptance indicator on an interval with two well-separated transition rows in terms of three-state computations and excursions between two distinguished states. A second-moment estimate preserves the factor given by the fair probability of the excursions. Sparse resampling at geometrically spaced rates controls products of permutations by recursion on disjoint untouched intervals.",
+  "description": "We construct an unweighted pseudorandom generator for binary read-once branching programs of length n and width at most four in a common known order. Let L = ⌈log₂(2n)⌉, g = ⌊log₂ L⌋, and let h be the least positive integer satisfying 8^(h−1) (h−1)! ≥ 2^(2b+60). For absolute error at most 2^(−b), the generator uses O(h L²/(1+g)) uniform seed bits when h ≤ g and O(min{n, L(L+b)}) otherwise. The seed length is o(L²) whenever b = o(g log₂(2g)). In particular, error L^(−A) costs O_A(L²/log₂(2g)) bits for every fixed A > 0. Each output coordinate is computable in time polynomial in L+b. The temporal order of excursions between two distinguished states gives a factorial saving in a signed expansion. A common suffix budget and probability-weighted estimates for prescribed bits control the resulting three-state computations. Two conditional entropy lower bounds quantify the cost of exposing nearly uniform subcubes and of changing a child bit while preserving sibling parities. These bounds apply under additional resampling hypotheses.",
   "keywords": [
     "pseudorandom generators",
     "read-once branching programs",
@@ -36,6 +36,11 @@
       "identifier": "https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed",
       "relation": "isSupplementedBy",
       "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25762111",
+      "relation": "isVersionOf",
+      "scheme": "doi"
     }
   ]
 }
