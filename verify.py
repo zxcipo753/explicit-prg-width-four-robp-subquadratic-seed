@@ -781,7 +781,7 @@ def check_entropy_edges():
 
 
 def check_tree_quantifiers():
-    """Maximize (3) exactly for small laws, with a fresh matching per query."""
+    """Maximize the mass in (26) exactly for small laws, with a fresh matching per query."""
     def maximum(tapes, target, forms):
         # Equal-mass atoms on two sides. Unit-capacity augmenting paths
         # compute the optimum even for fractional couplings by integrality.
@@ -1408,6 +1408,90 @@ def check_marker_lists():
     return words
 
 
+def check_block_marginals():
+    """Compare the two switch laws to all vertices of the finite moment problem."""
+    cases = 0
+    for n, size in ((2, 4), (4, 8), (6, 8), (8, 16), (8, 32768)):
+        u = Q(1, size)
+        counts = range(n + 1)
+        fair = [comb(n, j) * u**j * (1 - u)**(n - j) for j in counts]
+
+        def mass(a, d, j):
+            return u**j * sum(comb(a - j, i) * (-u)**i for i in range(d - j + 1))
+
+        for k in range(1, n // 2 + 1):
+            first = [mass(n, k, j) for j in counts]
+            second = [(1 - u) * mass(n - 1, k - 1, j) for j in range(n)] + [u**k]
+            endpoints = []
+            for law in (first, second):
+                require(min(law) >= 0, "nonnegative switch masses")
+                for j in range(k + 1):
+                    total = sum(comb(n - j, i - j) * law[i] for i in range(j, n + 1))
+                    require(total == u**j, "switch containment probability")
+                endpoints.append(sum(comb(n, j) * law[j] for j in counts if j % 2))
+            rho = sum(Q(k * comb(n - k, i) * (-2)**i * factorial(k - 1) * factorial(i),
+                        factorial(k + i)) for i in range(n - k + 1))
+            require(abs(endpoints[1] - endpoints[0]) ==
+                    2**(k - 1) * comb(n, k) * u**k * (1 - rho), "parity diameter")
+            # Each vertex has at most k+1 atoms. Lagrange interpolation
+            # recovers their weights from the first k moments of the binomial.
+            odds = []
+            for support in combinations(counts, k + 1):
+                weights = []
+                for a in support:
+                    roots = [b for b in support if b != a]
+                    num = sum(fair[j] * prod(j - b for b in roots) for j in counts)
+                    weights.append(num / prod(a - b for b in roots))
+                if min(weights) >= 0:
+                    odds.append(sum(w for j, w in zip(support, weights) if j % 2))
+            require(sorted(endpoints) == [min(odds), max(odds)], "moment vertices")
+            cases += 1
+    return cases
+
+
+def check_visible_seed():
+    """Section 12.3 at field dimension four, with three inner seed bits."""
+    def multiply(a, b):
+        # Polynomial basis modulo X^4 + X + 1.
+        result = 0
+        while b:
+            if b & 1:
+                result ^= a
+            b >>= 1
+            a <<= 1
+            if a & 16:
+                a ^= 19
+        return result
+
+    def parity(x):
+        return bin(x).count("1") % 2
+
+    def label(x):
+        a, b, c, d = ((x >> k) & 15 for k in (0, 4, 8, 12))
+        u, v = multiply(a, b), multiply(c, d)
+        c1 = (u >> 3) ^ parity(x >> 8)
+        c2 = (v & 1) ^ parity(x & 255)
+        return (u & 7) | (c1 << 3) | (c2 << 4)
+
+    labels = [label(x) for x in range(1 << 16)]
+    edges = 0
+    for i in range(16):
+        for x, z in enumerate(labels):
+            if not x & (1 << i):
+                require((z ^ labels[x ^ (1 << i)]) & (16 if i < 8 else 8),
+                        "cross check on a visible seed bit")
+                edges += 1
+    # Select a product with nonzero coefficient. Fixing the other
+    # pair only contributes a constant sign.
+    for mask in range(1, 32):
+        offset = 0 if mask & 15 else 8
+        rows = [sum(parity(mask & labels[(a | (b << 4)) << offset]) << b
+                    for b in range(16)) for a in range(16)]
+        for x, y in combinations(rows, 2):
+            require(bin(x ^ y).count("1") == 8, "bilinear sign rows")
+    return edges
+
+
 def main():
     checks = (
         ("bundled decoder, seed clipping and single-label paths", check_companion),
@@ -1436,6 +1520,8 @@ def main():
         ("excursion budgets and cuts", check_budgets),
         ("telescope rows, multiple flags, light starts with a flag", check_telescope),
         ("integer parameter checks", check_integer_bounds),
+        ("visible seed edges and bilinear sign rows", check_visible_seed),
+        ("block marginals and extremal parity probabilities", check_block_marginals),
     )
     for name, check in checks:
         print("PASS", name, check())

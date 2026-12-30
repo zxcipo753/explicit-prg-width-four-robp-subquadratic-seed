@@ -10,23 +10,25 @@ authors:
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
-version: "1.1.1"
+version: "1.1.2"
 date-released: "2026-12-30"
 repository-code: "https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed"
 license: CC-BY-4.0
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25762111"
-    description: "Zenodo concept DOI for all releases of the preprint."
+    value: "10.5281/zenodo.25780530"
+    description: "Archived preprint and software for the source release."
 abstract: >-
   An unweighted generator approximates the acceptance probability of every
   length-n binary read-once branching program of width at most four in a
   common known order to within 2^(-b). Write L = ceil(log2(2n)) and
   g = floor(log2 L). For the least positive h with
   8^(h-1) (h-1)! >= 2^(2b+60), the seed length is O(h L^2/(1+g)) if
-  h <= g and O(min{n, L(L+b)}) otherwise. A reference decoder computes
-  individual bits from a shared seed. The finite checks cover the
-  sampler and examples from both conditional entropy arguments.
+  h <= g and O(min{n, L(L+b)}) otherwise. The bound is subquadratic
+  in L at every fixed inverse power of L. At error 1/n this construction
+  still uses quadratic order in L. A reference decoder computes individual
+  bits from a shared seed. Finite checks illustrate the sampler, the
+  conditional entropy bounds and a separate construction with a visible seed.
 keywords:
   - pseudorandom generators
   - read-once branching programs

@@ -2,7 +2,7 @@
   "title": "An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log² n) Seed Length",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "publication_date": "2026-12-30",
   "license": "cc-by-4.0",
   "language": "eng",
@@ -23,7 +23,7 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "We construct an unweighted pseudorandom generator for binary read-once branching programs of length n and width at most four in a common known order. Let L = ⌈log₂(2n)⌉, g = ⌊log₂ L⌋, and let h be the least positive integer satisfying 8^(h−1) (h−1)! ≥ 2^(2b+60). For absolute error at most 2^(−b), the generator uses O(h L²/(1+g)) uniform seed bits when h ≤ g and O(min{n, L(L+b)}) otherwise. The seed length is o(L²) whenever b = o(g log₂(2g)). In particular, error L^(−A) costs O_A(L²/log₂(2g)) bits for every fixed A > 0. Each output coordinate is computable in time polynomial in L+b. The temporal order of excursions between two distinguished states gives a factorial saving in a signed expansion. A common suffix budget and probability-weighted estimates for prescribed bits control the resulting three-state computations. Two conditional entropy lower bounds quantify the cost of exposing nearly uniform subcubes and of changing a child bit while preserving sibling parities. These bounds apply under additional resampling hypotheses. The Lean 4 companion proves all eight numbered results, including the two entropy inequalities under their stated hypotheses.",
+  "description": "We construct an unweighted pseudorandom generator for binary read-once branching programs of length n and width at most four in a common known order. Let L = ⌈log₂(2n)⌉, g = ⌊log₂ L⌋, and let h be the least positive integer satisfying 8^(h−1) (h−1)! ≥ 2^(2b+60). For absolute error at most 2^(−b), the generator uses O(h L²/(1+g)) uniform seed bits when h ≤ g and O(min{n, L(L+b)}) otherwise. The seed length is o(L²) whenever b = o(g log₂(2g)). In particular, error L^(−A) costs O_A(L²/log₂(2g)) bits for every fixed A > 0. At error 1/n the construction still uses quadratic order in L. Each output coordinate is computable in time polynomial in L+b with O(s) work bits for seed length s and random access to the seed. The temporal order of excursions between two distinguished states gives a factorial saving in a signed expansion. A common suffix budget and probability-weighted estimates for prescribed bits control the resulting three-state computations. Two conditional entropy lower bounds quantify the cost of exposing nearly uniform subcubes and of changing a child bit while preserving sibling parities. Sharper entropy estimates follow by weighting one-bit changes by their smaller endpoint mass. For a four-state switching example we determine the exact range of acceptance probabilities given uniform marginals on every collection of k blocks. For b = O(L) and sufficiently large n, a separate explicit construction attains the same asymptotic seed bounds and error while violating both resampling hypotheses. The Lean 4 companion proves all eight numbered results, including the two entropy inequalities under their stated hypotheses. The sharpened estimates, the block example and the separation are analytic.",
   "keywords": [
     "pseudorandom generators",
     "read-once branching programs",
