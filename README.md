@@ -1,9 +1,10 @@
 # An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with $o(\log^2 n)$ Seed Length
 
-Qian Peng and Peiwei Wu · December 30, 2026 · Release 1.1.0  
+Qian Peng and Peiwei Wu · December 30, 2026 · Release v1.1.1
+
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Paper](main.pdf) · [LaTeX source](main.tex) · [Decoder](generator.py) · [Finite checks](verify.py) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25762111) · [Repository](https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed)
+[Paper](main.pdf) · [LaTeX source](main.tex) · [Decoder](generator.py) · [Finite checks](verify.py) · [Citation](CITATION.cff) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25762111) · [Previous release v1.1.0](https://doi.org/10.5281/zenodo.25767600) · [Repository](https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed)
 
 ## Result
 
@@ -34,6 +35,12 @@ The entropy results have additional hypotheses.
 - Theorem 11.1 fixes one output law on a complete $q$-ary interval tree of depth $D_0=\lfloor\log_q n\rfloor$. At every internal node, for every child and every tuple of nonzero sibling parities, there must exist a subcoupling of mass at least $1/2$ with both marginals dominated by the node law. Each pair differs in exactly one bit of that child and preserves the specified sibling answers. The subcoupling may depend on the node, child and parities. For $L\le q\le L^2$ and large $n$ the seed then has at least $qD_0/100$ bits.
 
 Section 11.3 derives the tree property at $q=hL$ for the main sampler. Section 12 explains why scalar fooling alone implies neither resampling requirement. The subquadratic seed problem at error $1/n$ remains open here.
+
+## Lean 4 formalization
+
+The companion archive `WidthFour-lean4-e2e-v111.tar.gz` contains proofs of Theorems 1.1, 10.1 and 11.1 and Lemmas 2.1, 3.1, 4.1, 5.1 and 7.1. Its `SCOPE.md` maps each statement to its hypotheses and proof. Lemma 5.1 uses a first-collapse count and suffix erasure in place of marker overlap. The entropy bounds retain their exposure and subcoupling hypotheses.
+
+The proof of `trade_coordinate` identifies the computed bit with the corresponding coordinate of the mathematical generator on every seed. The theorem `binary_decoder` bounds time and work space in the register model, including the cost of reading the binary precision. The separate Python checks test finite examples. They give no general equivalence proof for `generator.py`.
 
 ## Compute a coordinate
 
