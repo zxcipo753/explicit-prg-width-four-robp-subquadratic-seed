@@ -2,10 +2,11 @@
   "title": "An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log² n) Seed Length",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "publication_date": "2026-12-30",
   "license": "cc-by-4.0",
   "language": "eng",
+  "access_right": "open",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -23,23 +24,26 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "We construct an unweighted pseudorandom generator for binary read-once branching programs of length n and width at most four in a common known order. Let L = ⌈log₂(2n)⌉, g = ⌊log₂ L⌋, and let h be the least positive integer satisfying 8^(h−1) (h−1)! ≥ 2^(2b+60). For absolute error at most 2^(−b), the generator uses O(h L²/(1+g)) uniform seed bits when h ≤ g and O(min{n, L(L+b)}) otherwise. The seed length is o(L²) whenever b = o(g log₂(2g)). In particular, error L^(−A) costs O_A(L²/log₂(2g)) bits for every fixed A > 0. At error 1/n the construction still uses quadratic order in L. Each output coordinate is computable in time polynomial in L+b with O(s) work bits for seed length s and random access to the seed. The temporal order of excursions between two distinguished states gives a factorial saving in a signed expansion. A common suffix budget and probability-weighted estimates for prescribed bits control the resulting three-state computations. Two conditional entropy lower bounds quantify the cost of exposing nearly uniform subcubes and of changing a child bit while preserving sibling parities. Sharper entropy estimates follow by weighting one-bit changes by their smaller endpoint mass. For a four-state switching example we determine the exact range of acceptance probabilities given uniform marginals on every collection of k blocks. For b = O(L) and sufficiently large n, a separate explicit construction attains the same asymptotic seed bounds and error while violating both resampling hypotheses. The Lean 4 companion proves all eight numbered results, including the two entropy inequalities under their stated hypotheses. The sharpened estimates, the block example and the separation are analytic.",
+  "notes": "Qian Peng is the sole corresponding author (qianpeng@student.unimelb.edu.au).",
+  "description": "First released on December 30, 2026 (v1.0.0 DOI: 10.5281/zenodo.25762112). Updated through v1.1.1 (DOI: 10.5281/zenodo.25780530), with subsequent additions in v1.1.2 on GitHub (sharpened untouched-literal and entropy bounds, Section 12.1 switch-parity bounds, and Section 12.3 visible-seed separation generator). Version 1.1.3 (2027-01-02) deposits the revised manuscript, standalone Python checks, and updated companion Lean 4 archive.\n\nWe construct an explicit unweighted pseudorandom generator for length-n binary read-once branching programs of width at most four in a common known order. The fraction of accepting seeds estimates the acceptance probability on uniform input to within 2^(−b). Write L = ⌈log₂(2n)⌉ and g = ⌊log₂ L⌋. For the least positive integer h with 8^(h−1)(h−1)! ≥ 2^(2b+60), the seed length is O(h L²/(1+g)) if h ≤ g and O(min{n, L(L+b)}) otherwise. It is o(L²) whenever b = o(g log₂(2g)), including error L^(−A) for each fixed A > 0. At error 1/n this construction still uses quadratic order in L. Given random access to the s-bit seed, each coordinate takes polynomial time in L+b and O(s) work bits.\n\nOrdering excursions between two distinguished states gives a factorial bound on the tail. A second moment compares two translations of the same three-state computation on a shared input. Two entropy bounds quantify the cost of exposing nearly uniform subcubes and of changing a child bit while preserving prescribed sibling parities. A companion Lean 4 archive (WidthFour-lean4-v113.tar.gz) rooted at WidthFour.lean formalizes the numbered theorems and lemmas under their stated hypotheses against this manuscript, alongside generator.py and verify.py.",
   "keywords": [
     "pseudorandom generators",
     "read-once branching programs",
     "derandomization",
     "small-bias spaces",
-    "computational complexity"
+    "computational complexity",
+    "Lean 4"
   ],
   "related_identifiers": [
     {
       "identifier": "https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed",
       "relation": "isSupplementedBy",
+      "resource_type": "software",
       "scheme": "url"
     },
     {
-      "identifier": "10.5281/zenodo.25762111",
-      "relation": "isVersionOf",
+      "identifier": "10.5281/zenodo.25780530",
+      "relation": "isNewVersionOf",
       "scheme": "doi"
     }
   ]

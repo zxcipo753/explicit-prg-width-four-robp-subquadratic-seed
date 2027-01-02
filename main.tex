@@ -6,7 +6,7 @@
 \usepackage{booktabs}
 \usepackage[hidelinks,bookmarksnumbered,pdfdisplaydoctitle]{hyperref}
 \hypersetup{
-  pdftitle={An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log² n) Seed Length},
+  pdftitle={An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with o(log\texttwosuperior{} n) Seed Length},
   pdfauthor={Qian Peng and Peiwei Wu},
   pdfsubject={Two-sided approximation of acceptance probabilities in a fixed reading order},
   pdfkeywords={pseudorandom generators, read-once branching programs, derandomization, small bias}}
@@ -18,7 +18,9 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
+\postdisplaypenalty=10000
 \makeatletter
+\@clubpenalty=10000
 \def\ps@paper{%
   \def\@oddhead{\small\itshape Pseudorandomness for width-four branching programs\hfil\normalfont\small\thepage}%
   \def\@evenhead{\normalfont\small\thepage\hfil\itshape Qian Peng and Peiwei Wu}%
@@ -50,32 +52,28 @@
 \maketitle
 
 \begin{abstract}
-For every fixed error \(0<\varepsilon<1/2\), we give an explicit
-unweighted generator with seed length
-\(O_\varepsilon(\log^2 n/\log\log n)\) for all length-\(n\) binary
-read-once branching programs of width at most four in a common known
-order. It approximates acceptance probabilities to additive error
-\(\varepsilon\). Write \(L=\lceil\log_2(2n)\rceil\) and
-\(g=\lfloor\log_2 L\rfloor\). For error \(2^{-b}\) the seed length is
-\(O((1+b/\log_2(2+b))L^2/(1+g))\) when
-\(b=o(g\log_2(2g))\). This gives \(o(L^2)\) bits even at error
-\(L^{-A}\) for every fixed \(A>0\). At error \(1/n\) the construction
-still uses \(\Theta(L^2)\) bits.
+For fixed \(0<\varepsilon<1/2\), we construct an explicit unweighted
+pseudorandom generator with seed length \(O_\varepsilon(\log^2 n/\log\log n)\)
+for binary read-once branching programs of length \(n\) and width at
+most four in a common known order. The fraction of accepting seeds
+estimates the uniform acceptance probability to within \(\varepsilon\).
+For \(L=\lceil\log_2(2n)\rceil\) and \(g=\lfloor\log_2 L\rfloor\),
+error \(2^{-b}\) costs \(O((1+b/\log_2(2+b))L^2/(1+g))\) bits when
+\(b=o(g\log_2(2g))\). This is subquadratic in \(L\) at error \(L^{-A}\)
+for fixed \(A>0\), and our cost at error \(1/n\) remains quadratic.
 
-We expand acceptance in excursions between two distinguished states.
-Their order gives a factorial saving. A second moment with two
-translated copies of the same three-state computation retains the
-probability of each excursion in the error bound. Two entropy
-estimates quantify the cost of the resampling hypotheses. We also
-construct an explicit generator that violates both hypotheses while
-retaining the same asymptotic seed bounds and two-sided error
-for \(b=O(L)\) and sufficiently large \(n\).
+Chronological order gives a factorial tail bound for excursions
+between two states. A second moment with two translations of a three-state computation
+keeps the error proportional to the excursion probability up to an
+additive term. We bound the entropy cost of two resampling conditions.
+For \(b=O(L)\) and large \(n\), a second explicit generator matches
+our bounds yet fails the sibling parity condition and the counter
+condition whenever the prescribed list of sizes is nonempty.
 \end{abstract}
 
 \section{Introduction}\label{sec:1}
-A four-state program can remember two bits, but its update rule can change
-at every step. How short a seed reproduces the acceptance probability
-of every such program as the allowed error decreases?
+A four-state program can switch sides on each all-ones block. How short
+a seed reproduces the probability of ending on the other side?
 
 Write \(U_j\) for a uniform \(j\)-bit string. Logarithms are binary except
 for \(\ln\). For integers \(n,b\ge1\), put
@@ -102,15 +100,13 @@ A coordinate is computable in time polynomial in \(L+b\) with \(O(s)\)
 work bits and random access to the seed.
 \end{theorem}
 
-\paragraph{Model.}
 At step \(i\) the program applies a map \(B_i(x_i)\) from the states
 at boundary \(i-1\) to those at boundary \(i\). Its width is the
-largest number of states at any boundary. The start, accepting set
-and transition tables are arbitrary. The same generator works for
-all of them. We read the coordinates once in order \(1,\ldots,n\).
-Relabeling handles any single known order. All seeds have equal weight.
+largest number of states at any boundary. The generator takes no
+description of the program. The start, accepting set and transition
+tables are arbitrary, and all seeds have equal weight. Every program
+reads \(1,\ldots,n\) in order. Relabeling handles any one known order.
 
-\paragraph{Dependence on the error.}
 The bounds \((m/2)^{\lfloor m/2\rfloor}\le m!\le m^m\) for \(m\ge2\),
 applied at the first crossing and just before it, give
 \[
@@ -129,37 +125,40 @@ Two useful specializations for large \(n\) are
 \end{array}
 \]
 For \(b=\Theta(L)\), in particular \(b=\lceil\log n\rceil\) for
-error at most \(1/n\), the seed length is still \(\Theta(L^2)\). The
-unknown-order problem at width four also remains outside the theorem.
+error at most \(1/n\), we eventually have \(h>g\). Each of the
+\(L-1\) levels of the ordinary tree then costs \(\Theta(L+b)\) bits.
+Their total is \(\Theta(L^2)\), eventually below \(n\). The theorem
+does not address unknown order at width four.
 
 \paragraph{The width-four question.}
-Nisan~\cite{nisan} and Impagliazzo, Nisan and Wigderson~\cite{inw}
-give \(O(\log^2 n)\) seed bits at fixed width and error.
+At fixed width and error, \(O(\log^2 n)\) bits suffice by
+Nisan~\cite{nisan} and Impagliazzo, Nisan, and Wigderson~\cite{inw}.
+Indeed a nonuniform logarithmic-space machine can store the time and
+state while reading its random tape once.
 Vadhan~\cite[Section~8.2.1, Open Problem~8.6, p.~292]{vadhan} asks for
-a width-four generator with \(o(\log^2 n)\) seed length.
-Theorem~\ref{thm:main} achieves this in the fixed-error regime
-identified by Chen, Cohen, Doron, Khaskelberg and Ta-Shma~\cite[Sections
-1 and 2.4]{ccdk}, and extends it to the range above.
-Their Theorem~1 starts from inverse-polynomial error and reduces
-error for a weighted output rule that permits signed weights.
-Here the estimate is the fraction of accepting seeds. The signs in
-our proof appear only in an identity for the test.
+an explicit generator with \(o(\log^2 n)\) seed bits for oblivious
+read-once programs of width four. The question specifies no error
+parameter. Chen et al.~\cite[Section~1]{ccdk} formulate the barrier
+at constant error. Theorem~\ref{thm:main} gives this saving in a common
+known order throughout the range above. The error reduction
+of~\cite[Theorem~1]{ccdk} starts with inverse-polynomial error and
+produces a weighted generator whose weights may have either sign.
+Here the signs occur only in a proof identity.
 
-At width four one can already hit every program of density
-\(n^{-c}\) with \(O_c(L^{3/2})\) bits~\cite{pwhit}.
+For every fixed \(c>0\), one can already hit every width-four program
+of density at least \(n^{-c}\) with \(O_c(L^{3/2})\) bits~\cite[Theorem~1.1]{pwhit}.
 A hitting guarantee gives no estimate of the fraction of accepting
 seeds. In the other direction, logarithmic seeds suffice at fixed
 error for regular programs even through width five~\cite[Part IV,
 Theorem~2]{pwthree}. Here both letters at each layer may, for
 example, send all four states to the same state.
 
-To see why the fourth state matters, consider a layer that merges two
-states. At width three the surviving information is binary. At width
-four there may still be three images, and an arbitrarily long product
-of permutations may separate this layer from the next merger.
-The difficulty is to
-charge the effects of many possible mergers without paying an
-additive error for every possible pair of times.
+The fourth state matters as soon as a merger occurs. Once the program
+reads a letter inducing a noninjective map, at most two images remain
+at width three. At width four there may still be three. An arbitrarily
+long product of permutations may intervene before the next merger.
+The difficulty is to control all such intervals without paying a full
+additive error for every pair of times.
 Section~\ref{sec:9} compares the closest results and gives a four-state
 example outside a known path condition.
 
@@ -169,14 +168,11 @@ records that all bits so far in a block are ones. Switch sides at the end
 of a block of length \(k\) precisely on \(1^k\). A switch has probability
 \(2^{-k}\), yet many blocks can give appreciable switching probability.
 Appendix~\ref{sec:A.3} gives the tables.
-In a general program even the departure and return times vary.
-
-\paragraph{The estimates needed for a switch.}
-There can be quadratically many possible intervals for one switch.
-If the corresponding event has fair probability \(p\), an error of
-order \(\sqrt p\) can still accumulate over those intervals.
-We will obtain an error proportional to \(p\) plus a term small
-enough to sum by counting intervals.
+In a general program the departure and return times can vary, giving
+quadratically many possible intervals. For a switch of fair probability
+\(p\), even an error of order \(\sqrt p\) can be too large to sum.
+We need a bound proportional to \(p\), apart from a term small enough
+to sum by counting the intervals.
 
 We pad smaller state sets with unused states and write distributions
 as rows. A \emph{word} is the sequence of input-dependent maps on an
@@ -194,11 +190,12 @@ choose two distinguished states at each boundary. Redirect arrivals at
 one of them to the other. This leaves a three-state program.
 A signed identity restores the original path, one excursion at a time.
 Between departure and arrival an excursion avoids both distinguished
-states, so a two-live test recognizes it. The sum \(W\) of their fair
-probabilities is below \(1/16\). After a possible initial exception,
-the excursions occur on disjoint intervals in increasing order. A set
-of \(j-1\) such intervals contributes in only one order, saving
-\((j-1)!\) in the absolute remainder (\sect{7}). Consequently it
+states, so a two-live test recognizes it. Summed over departures from
+distinguished states in both directions, the fair excursion probabilities
+have total \(W<1/16\). We pay separately for a possible first arrival
+from an undistinguished start. Subsequent excursions occupy disjoint
+intervals in increasing order. Only one of the \((j-1)!\) orders of
+any set of \(j-1\) such intervals contributes (\sect{7}). Consequently it
 suffices to expand to depth \(h\). Intervals with appreciable contraction
 let us forget a prefix (\sect{8}).
 
@@ -212,7 +209,6 @@ probability of the intersection of the translated excursion events,
 averaged over both translations, is close to \(p^2\).
 Taking a square root then recovers \(p\) (\sect{6}).
 
-\paragraph{Where the precision is spent.}
 A base row \(X\) handles intersections of two-live tests to high
 precision (\sect{3}). For the three-state computations we reduce both
 translations to permutation products and prescribed bits. We add
@@ -222,14 +218,16 @@ specified point to another. The total weight of the selected untouched
 interiors permits a single recursive comparison at later rates
 (\sect{4}).
 
-For perspective, taking \(\Theta(1+b)\) words and giving each a separate
-suffix budget of order \(1+b\) leads to a precision budget of order
-\((1+b)^2L\) per sparse row in this calculation. The resulting cost
-\(O((1+b)^2L^2/g)\) already saves seed for \(b=o(\sqrt g)\).
-We telescope over successively longer suffixes with one
-budget for their \emph{total} length measured in marker mass
-(\sect{5}). Exceeding it requires several suffixes to remember their
-starts, an event of exponentially small probability in that budget.
+As a rough comparison, before using the factorial saving, allowing
+\(\Theta(1+b)\) words a separate suffix budget of order \(1+b\) each
+would cost \(O((1+b)^2L^2/g)\) seed bits. Instead we telescope over
+longer suffixes with a single budget \(K\) for their total index,
+measured in units of marker mass. One long suffix can exhaust it.
+At the first crossing the positive indices sum to \(K+1\).
+Even after allowing one unit per word, the suffixes that must still
+remember their starts account for at least \(K+1-M\) units, where \(M\)
+bounds the number of words. Their joint probability under fair input
+decays exponentially in this quantity.
 
 A further saving comes from retaining literal probabilities in the
 additive error. Of \(v\) prescribed bits suppose \(v_1\) are marked.
@@ -241,22 +239,20 @@ saving this reduces the sparse precision to \(O(hL)\) bits per rate.
 The base and the indexed leaves can afford higher precision.
 
 \paragraph{What the entropy bounds assume.}
-Theorem~\ref{thm:counter} charges the absolute cost of exposing nearly
-fair subcubes on every support of specified sizes. Theorem~\ref{thm:sibling}
-concerns one law on a complete \(q\)-ary interval tree of depth
-\(D_0=\lfloor\log_q n\rfloor\). At every internal node, for every child
-and every choice of one nonzero parity per sibling, a measure on pairs
-must have mass at least \(1/2\) and both marginals dominated by the
-node law. Each pair differs in exactly one bit of the chosen child and
-preserves the selected sibling answers. The measure can depend on the
-node, child and parities. This costs at least \(qD_0/100\) bits for
-\(L\le q\le L^2\) and large \(n\). We derive this property at \(q=hL\)
-for our main construction. Section~\ref{sec:12} explains the resulting
-precision constraint. In \sect{12.3} we construct a different explicit
-generator with the same asymptotic seed bounds for \(b=O(L)\).
-For all sufficiently large \(n\) its support has no neighbors at
-Hamming distance one on the first child for any \(2\le q\le L^2\). Thus even the seed bound together with scalar fooling does
-not imply these resampling properties.
+One way to estimate a residue counter is to expose a nearly uniform
+subcube on each support of the prescribed sizes. Another way to control
+a program on a tree of intervals is to change one bit of a child while
+preserving one chosen parity on each sibling. Sections~\ref{sec:10}
+and~\ref{sec:11} bound the seed cost of these two requirements.
+On the main branch our sampler has the second property at arity \(hL\).
+
+For \(b=O(L)\) and sufficiently large \(n\), the explicit generator
+in \sect{12.3} attains the same error and seed orders. Yet for every
+\(2\le q\le L^2\) no two strings in the projection of its support onto
+the first child of the root differ in just one bit. It also fails the
+counter requirement whenever the prescribed list of sizes is nonempty.
+Thus estimating each program's acceptance probability does not force
+either form of resampling.
 
 \subsection{Parameters and construction}\label{sec:1.2}
 For \(b\ge n\) copy \(n\) uniform bits directly. Otherwise use the
@@ -266,16 +262,21 @@ implies \(\beta+10\le(g-1)(3+\log g)\), which rules out \(b>g^2\)
 for \(g\ge2^{20}\). Unless indicated otherwise, the construction and
 the proof through \sect{8} now concern the remaining branch.
 
-Set
+The expansion stops at depth \(h\), leaving at most \(M\) ordinary
+three-state intervals in a term. All of them share the suffix budget
+\(K\). We set
 \[
 \begin{aligned}
  M&=h+1,& M'&=2M, & c&=64\beta,\\
  K&=4(c+M+10), & c_*&=8(K+c+2M+10), & \tau&=64h .
 \end{aligned}
 \]
-Here \(M'\) counts disjoint three-state pieces, with a pair of
-translations counted once. The common suffix budget is \(K\) and
-\(2^{-\tau L}\) is the additive allowance in~\eqn{13}. Put
+Here \(M'\) bounds the number of disjoint pieces before translation.
+For translated tests the error allowance is \(2^{-c}\) times the fair
+probability of the accompanying event, plus \(2^{-\tau L}\). The parameter \(\nu\) controls the count of
+exceptional gaps and \(d\) sets the truncation degree. We choose the
+precision \(P_0\) of a sparse row substantially below the precision
+\(D\) of the base row. Specifically, put
 \[
 \begin{aligned}
  \nu&=2^{20}(K+2M+1), & d&=1024(\nu+c_*+1),\\
@@ -335,8 +336,8 @@ cutoff are large. Appendix~\ref{sec:A} gives the coordinate algorithm.
 The analysis uses two properties of \(Z\). Separating a cut requires little randomness at each
 join of a binary tree. The second moment in \sect{6} needs much smaller parity bias than this
 calculation gives. Indexing the leaves by distinct monomial degrees supplies it using the same
-base seed. The ingredients are the polynomial construction of Alon et al.~\cite{ag} and the
-recursive seed reuse of Impagliazzo, Nisan and Wigderson~\cite{inw}.
+base seed. We use the polynomial construction of Alon et al.~\cite[Proposition~3]{ag}
+and the recursive seed reuse of Impagliazzo, Nisan, and Wigderson~\cite{inw}.
 
 Write \(\chi_A(x)=(-1)^{\sum_{i\in A}x_i}\) and \(\widehat f(A)=\E_U f\chi_A\). Orthogonality
 by cancellation on the symmetric difference gives Fourier inversion and Parseval. The norm
@@ -408,7 +409,8 @@ the assertion.
 
 \paragraph{The ordinary tree.} In the fallback case of \sect{1.2} use the tree alone with
 \(\lambda=2^{-b-L-5}\), starting at height zero with a single fair seed bit returned
-unchanged. Separating every join costs at most \(4(N-1)\lambda<2^{-b}\) and leaves independent
+unchanged. With \(N=2^{L-1}\) leaves, separating all joins costs at most
+\(4(N-1)\lambda<2^{-b}\) and leaves independent
 fair bits. When the tree would use at least \(n\) seed bits, return the unmodified \(n\)-bit
 seed instead.
 
@@ -422,6 +424,10 @@ address and apply each increment in place, discarding the label after use.
 
 \section{High precision for intersections of two-live tests}\label{sec:3}
 
+An excursion avoids both distinguished states until it ends. Two live
+states suffice to recognize it. Squaring a conditional acceptance
+probability introduces overlapping copies of these tests on the same
+input. The following estimate controls their intersection.
 \begin{lemma}[Overlapping survival tests]\label{lem:3}
 There is an explicit row \(X\) with seed length \(O(DL^{3/2}\log(2L)+D^2L^{3/2})\) estimating the mean
 of any intersection of at most eight two-live tests to within \(\Delta\). They may overlap and
@@ -431,7 +437,7 @@ identity steps. Empty intervals give constant tests. Literal patterns and indivi
 tests are included.
 \end{lemma}
 
-We follow the restriction approach of Gopalan et al.~\cite{gmr} and Meka, Reingold and
+We follow the restriction approach of Gopalan et al.~\cite{gmr} and Meka, Reingold, and
 Tal~\cite{mrt}. There are two distinct estimates to prove. First, replacing part of the input
 by a pseudorandom assignment must have little effect if we finish with fair bits. For this we
 adapt the convex variation argument of Peng and Wu~\cite[Lemma~3.1]{pwhit}. Second, the
@@ -444,7 +450,8 @@ We first control how much a convex function can change when its knots move. Appl
 conditional value of a program, the resulting bound controls the low Fourier levels of every
 restricted prefix.
 
-\paragraph{Variation of convex functions.} For a nondecreasing sequence \(F_0,\ldots,F_m\) in
+\paragraph{Moving knots.} A knot is an interior point at which the slope changes.
+For a nondecreasing sequence \(F_0,\ldots,F_m\) in
 the pointwise order, each convex, piecewise affine, 1-Lipschitz with at most \(w\) interior
 knots on an interval \(I=[a_0,b_0]\) of length at most two, put \(D_I=\|F_m-F_0\|_{\infty,I}\)
 and \(\xi=2^{-q}\), with \(q\ge1\) an integer. Then, with \(J_w=2^{20(w+1)}\),
@@ -456,13 +463,19 @@ On each affine segment of \(F_i\), the increment \(F_{i+1}-F_i\) is convex. Char
 to one endpoint of \(I\) or to a knot of \(F_i\). All endpoint charges sum to at most
 \(2D_I\), proving also the zero-knot case.
 
-For the induction, keep the indices charged to knots. Group the diameters of their knot sets
-in dyadic ranges \([s,2s)\) with \(s=2^v\xi\) for \(v\ge0\), giving diameters below \(\xi\)
-their own range with \(s=\xi\). Bin the leftmost knot in intervals of length \(s/4\) starting
-at \(a_0+js/4\). All the knots lie in \(I_j=I\cap[a_0+js/4,a_0+(j+9)s/4]\). For each range,
-give bins within distance \(<s\) of either endpoint (measured from \(I_j\)) separate classes,
-at most 20. Group the other bins by \(j\bmod 10\) and by the two dyadic distance ranges
-\([\lambda,2\lambda)\) with \(\lambda=2^u s\), \(u\ge0\), at the two ends. There are at most
+The difficulty is that a knot can leave a short interval and later
+return. We group visits into runs so that the cost of moving between
+runs can be charged to variation at fixed points.
+For indices charged to knots, group the diameters of the knot sets
+in ranges \([s,2s)\) with \(s=2^v\xi\) for integers \(v\ge0\).
+Give diameters below \(\xi\) their own range with \(s=\xi\).
+Put the leftmost knot in the half-open bin
+\([a_0+js/4,a_0+(j+1)s/4)\). All knots then lie in
+\(I_j=I\cap[a_0+js/4,a_0+(j+9)s/4]\). For each range, give bins
+with \(I_j\) at distance \(<s\) from either endpoint separate classes,
+at most 20. Group the others by \(j\bmod 10\) and the dyadic distance
+ranges \([\lambda,2\lambda)\) at both ends, with \(\lambda=2^u s\)
+for integers \(u\ge0\). There are at most
 \(40(q+2)^3\) classes. Different bins in one class have disjoint \(I_j\).
 
 Within a class, read the indices in time order and form consecutive runs in the same bin. For
@@ -489,14 +502,15 @@ This covers both diameter cases. Sum the run bounds and the endpoint charges. Th
 \(2^{20}\) in the constants covers \(40\cdot41\cdot10\) and the endpoint terms,
 proving~\eqn{2}.
 
-\paragraph{From variation to Fourier coefficients.} For binary deterministic matrices in width
+\paragraph{Fourier coefficients of a prefix.} For binary deterministic matrices in width
 \(w\) write \(T_i=(B_i(0)+B_i(1))/2\), \(R_i=(B_i(0)-B_i(1))/2\), and let \(\pi_i\) be the
-fair state law at boundary \(i\). On a prefix of length \(l\) and a terminal column \(v\) of
-sup norm at most one let \(V_i\) be the fair conditional expectation of the terminal value
+fair state law at boundary \(i\). On a prefix of length \(l\) with real terminal column \(v\)
+of sup norm at most one let \(V_i\) be the fair conditional expectation of the terminal value
 given the start and the first \(i\) bits. Put \(x_+=\max(x,0)\). Then \(F_i(y)=\E(V_i-y)_+\)
 on \([-1,1]\) satisfies~\eqn{2} by conditional Jensen and has at most \(w\) knots. Since
 \(x\mapsto(x-y)_+\) is \(1\)-Lipschitz and \(\E|V_0|\le\E|V_l|\), its total change is bounded
-by \(2\pi_l|v|\). For any value \(y\) of \(V_{i-1}\), the expected absolute increment on
+by \(2\pi_l|v|\), with absolute values taken entrywise. For any value \(y\) of \(V_{i-1}\),
+the expected absolute increment on
 \(\{V_{i-1}=y\}\), including its probability, is at most \(2(F_i(y)-F_{i-1}(y))\). This
 follows from zero conditional drift there and Jensen on the complement. Summing over the
 possible \(y\) and over \(i\) gives
@@ -528,7 +542,7 @@ E_0=\pi_l|v|,\qquad E_k\le P_q(E_{k-1}+n^k\xi).
 \]
 Use \(w=3^8\), \(u=(D+50)L\), \(d_0=32u\), \(q=(d_0+3)L\). For \(k\le d_0\), \(n^k\xi\le1\),
 so the recursion gives \(E_k\le(2P_q)^k\). Hence the sum of all absolute Fourier coefficients
-through that degree over all coordinates of any prefix state indicator is bounded by
+through that degree over the state indicators of any one fixed prefix is bounded by
 \begin{equation}\label{eq:4}
 C=(w+1)(d_0+1)(2P_q)^{d_0}.
 \end{equation}
@@ -548,14 +562,17 @@ Here \(2^{c_X}>C\). At each still free position with mask bit zero, use the corr
 assignment bit. Positions with mask bit one remain free if they were free before the round.
 All rounds use independent seeds.
 
-Fix the history before a round. Consider that round followed by independent fair completion.
-Expand the current matrix product on free positions in average and difference factors,
-stopping a term at its \(d_0\)-th selected position and leaving the suffix unchanged.
+To measure the cost of one restriction, condition on the past and
+complete the positions left free by this round with independent fair
+bits. In the expansion of the current product into average and difference
+factors, stop each term at its \(d_0\)-th difference factor, leaving the
+remaining matrix product intact.
 Completed nonconstant terms contribute at most \(\delta C\) in total after averaging, since
 every support must be entirely assigned to survive the fair completion. The constant is the
 fair answer. For stopped terms with last position \(i\), denote prefix state vector Fourier
-coefficients by \(a_i(A)\), assignment by \(Y\) and the set left free by \(F\). After
-averaging the free prefix the row multiplying the common suffix is
+coefficients by \(a_i(A)\), assignment by \(Y\) and the set left free by \(F\).
+Condition on the mask and assignment, then average only the fair bits
+in the prefix. The row multiplying the common suffix is
 \[
 b_i=\sum_{|A|=d_0,\ \max A=i}a_i(A)\chi_A(Y)\ind_{\{A\cap F=\varnothing\}} .
 \]
@@ -618,7 +635,8 @@ fair failure probabilities. H\"older across eight tracks now gives
 \]
 The polynomial \(\sum_{j<k}(-1)^j\binom{N_f}j\) approximates the indicator of no failures with
 pointwise error at most \(\binom{N_f}k\). This follows by the alternating binomial partial
-sum, including when \(N_f=0\). Take \(k=2^{20}u\) locally in the fill argument, independently of the mask moment order. The fair expectation of the majorant is at
+sum, including when \(N_f=0\). Here the fill degree \(k=2^{20}u\) is
+independent of the mask moment order. The fair expectation of the majorant is at
 most \(2^{-k}\E_U[3^{N_f}]\), by taking the \(k\)-th summand of \((1+2)^{N_f}\). The Walsh
 norms of the polynomial and the majorant are each at most
 \[
@@ -650,9 +668,10 @@ effective bits. When this averaging does not contract the product, it leaves poi
 on untouched subwords. The main step is to fit those subwords into a single comparison at
 later rates.
 
-The sparse resampling and signed averages follow ideas of Kintali~\cite{kintali}. The point
-constraints are related to the steering argument of Peng and Wu~\cite[Section~8]{pwhit}. Here
-we retain the events on the intervening words and estimate their contribution recursively.
+We adapt Kintali's sparse resampling and signed permutation averages
+\cite[Section~3.3]{kintali}. The point constraints also arise in the
+steering argument of Peng and Wu~\cite[Section~8.3]{pwhit}. Here we
+retain events on the intervening words and estimate them recursively.
 
 Write \(\rho\) for the standard orthogonal action of \(S_3\) on the plane perpendicular to
 \((1,1,1)\) in \(\mathbb R^3\). The normalized projections \(u_1,u_2,u_3\) of the coordinate
@@ -679,10 +698,11 @@ read. For every fixed shift \(z\),
 \end{equation}
 \end{lemma}
 
-\paragraph{How the errors add.} With \(H\) fixed, summing~\eqn{7} over a family of cylinders
-\(C\) counted with multiplicity charges the first two terms against \(\sum_C u_C\). This sum
-is the fair expected number of cylinders that occur. In \sect{5.4} it is at most \(\E_U
-3^{N_0}\) after counting the subset choices and partitioning endpoint labels. In particular
+With \(H\) fixed, summing~\eqn{7} over a family of cylinders \(C\)
+with multiplicities charges the first two terms against \(\sum_C u_C\).
+This is the fair expected number of cylinders that occur. For the lists
+below, each exceptional gap gives at most three choices, and partitioning
+by endpoint labels preserves the total mass. In particular
 even the additive error \(2^{-256hL}\) carries this weight. The final \(2^{-aL}\) is
 unweighted and pays for \emph{every} cylinder in the expansion, including those very unlikely
 under fair input. The coefficient norm of each readout multiplies both costs. This is why the
@@ -693,11 +713,14 @@ by \(2p_C+\Delta\le 2^{-aL}\). Suppose henceforth \(v\le2aL\).
 
 \subsection{Keeping the probability of untouched literals}\label{sec:4.1}
 
-Fix a mask \(M_*\) and an independent row \(D_*\) of bias \(\delta_m\). Let \(Y\) be \(X\)
-plus an independent offset, with both independent of \(D_*\). Let \(\pi\) consist of \(q_*\)
-linearly independent binary forms supported on marked positions outside \(H,C\). Let \(v_1\)
-be the number of marked literals, \(u_0=2^{-(v-v_1)}\). Write \(V=Y\oplus(D_*)_{M_*}\). For
-every family of functions \(|F_y|\le1\) on the formal \(q_*\)-cube,
+Fix a mask \(M_*\). Let \(Y=X\oplus O\), where the base row \(X\),
+the offset \(O\) and the \(\delta_m\)-biased row \(D_*\) are mutually
+independent. Let \(\pi\) consist of \(q_*\) linearly independent binary
+forms supported on marked positions outside \(H,C\). Write \(v_1\) for
+the number of marked literals, \(u_0=2^{-(v-v_1)}\), and
+\(V=Y\oplus(D_*)_{M_*}\). Before sampling, fix any family
+\(y\mapsto F_y\) of functions of modulus at most one on the formal
+\(q_*\)-cube. Then
 \begin{equation}\label{eq:8}
 \begin{aligned}
  &\left|\E (HC)(V) F_Y(\pi(D_*))
@@ -706,7 +729,10 @@ every family of functions \(|F_y|\le1\) on the formal \(q_*\)-cube,
        \le 2^{q_*}(u_C 2^{v_1}\delta_m+2\sqrt\Delta).
 \end{aligned}
 \end{equation}
-The new uniform bits are independent of everything. The \emph{actual} marked bits are still used in \(HC\).
+Here \(U_{q_*}\) is independent of all three rows. Both expectations
+average over \(Y\), and both use the actual marked bits in \(HC\).
+The bound is uniform over the family of functions. It need not hold
+conditionally at each value of \(Y\).
 
 To prove this, for any nonempty support \(E\) of a nonzero linear combination of the forms, set
 \[
@@ -717,10 +743,13 @@ multiplier \(\E\chi_{E\triangle(A'\cap M_*)}(D_*)\), of modulus at most \(\delta
 disjointness whenever that coefficient is nonzero. Thus \(\E_U t^2\le\delta_m^2 p_C\le
 \delta_m^2 u_0\) by Parseval.
 
-Expand the square at \(Y\) with two independent draws of \(D_*\). Given those draws and the
-offset in \(Y\), \lem{3} on at most six tests gives \(\E t(Y)^2\le u_0\delta_m^2+\Delta\).
-Also \(t(Y)\) vanishes unless \(Y\) satisfies the unmarked literals, an event of probability
-at most \(u_0+\Delta\) by the same lemma.
+Expand \(t(Y)^2\) using two independent copies of \(D_*\), jointly
+independent of \(X,O\). Fix the offset and both copies. Replacing
+\(X\) by fair bits costs at most \(\Delta\) by \lem{3} on at most
+six translated tests. Averaging back gives
+\(\E t(Y)^2\le p_C\delta_m^2+\Delta\).
+Moreover \(t(Y)\) vanishes unless \(Y\) satisfies the unmarked literals,
+an event of probability at most \(u_0+\Delta\) by the same lemma.
 
 In fact the prefactor in~\eqn{8} can be reduced. Expand \(F_Y\)
 on the formal cube. The constant term cancels, and Parseval bounds
@@ -732,9 +761,10 @@ the unmarked literals bounds the discrepancy by
  \sqrt{(u_0+\Delta)\sum_E\E|t_E(Y)|^2}
  \le \sqrt{(u_0+\Delta)(2^{q_*}-1)(p_C\delta_m^2+\Delta)} .
 \]
-Here the second-moment calculation kept \(p_C\) before using
-\(p_C\le u_0\). This implies~\eqn{8}, whose simpler bound suffices
-throughout.
+When \(q_*=0\) the difference is zero. Otherwise \(p_C\le u_0\)
+gives the first bound in~\eqn{8}. For the second, expand the product
+under the square root and use \(u_0=u_C2^{v_1}\) and
+\(u_0,\delta_m,\Delta\le1\).
 
 \subsection{Units and the mask count}\label{sec:4.2}
 
@@ -808,9 +838,12 @@ most
 \[
 (64k)^{8k} T^{-k/2}\le 2^{-kg/16}\le 2^{-2z_0}.
 \]
-For the numerical inequalities here and below, direct substitution gives \(a,k,r,D\le
-2^{100}g^2\) for \(g\ge2^{20}\) and \(b\le g^2\). In particular \(8\log(64k)+1\le g/16\), and
-\(2a\le L^{5/8}/4\). These estimates give the asserted counts.
+For clarity, \(M\le g^2\) and \(\beta\le3g^2\) give
+\(K<2^{10}g^2\), \(c_*<2^{14}g^2\), \(\nu<2^{31}g^2\),
+\(d<2^{42}g^2\) and \(a<2^{54}g^2\).
+Thus \(a,k,r,D\le2^{100}g^2\) for \(g\ge2^{20}\) and \(b\le g^2\).
+In particular \(8\log(64k)+1\le g/16\) and \(2a\le L^{5/8}/4\).
+These estimates give the asserted counts.
 
 \subsection{Contraction and the recursion on interiors}\label{sec:4.3}
 
@@ -818,8 +851,9 @@ Averaging over a fair effective bit of a unit, with an optional parity sign, giv
 overall sign, \((I\pm\rho(\sigma))/2\) where \(\sigma\) is its label. A three-cycle has
 eigenvalues \(\exp(\pm 2\pi i/3)\), so both choices have norm at most \(\sqrt3/2<7/8\). A
 transposition fixing point \(i\) gives the projection on \(\mathbb R u_i\) or its
-perpendicular. For two transpositions fixing \(i,k\) and a fixed intervening product \(V\),
-the norm through the two projections is at most
+perpendicular. Consider two transpositions fixing points \(i\) and \(k\)
+respectively, with a fixed product \(V\) between them. Here \(k\) names
+a point. The norm through the two projections is at most
 \begin{equation}\label{eq:9}
 c_0+(1-c_0)\ind_{\{V(i)=k\}},\qquad c_0=7/8.
 \end{equation}
@@ -866,16 +900,20 @@ as the sign is twice a parity indicator minus one, and the other rows may be fix
 \(3\Delta 2^{(L+1)/2}\) suffices. This covers \(j=J\). Using the larger direct cutoff \(L\)
 here is what enforces the sparse-rate bound in \sect{4.2}.
 
-\paragraph{The first crossing.} Otherwise choose the first \(l>j\) with \(W(p_l)\ge T\). Fix
+Otherwise choose the first \(l>j\) with \(W(p_l)\ge T\). Fix
 the intervening lower rate fields as an offset. The mask at \(l\) is independent. On a failing
 mask the absolute contribution to the mean conditional on that mask is at most \(p_C+\Delta\),
 by averaging \(X\) for each shift.
 
-On a successful mask take \(Y\) in~\eqn{8} to be the base plus the offset and all later rows.
-Use the marked parities of each touched unit and, if independent of these, the marked part of
-the external parity in~\eqn{6}. The nonempty unit supports are disjoint. A dependent external
-form is their linear combination. There are at most \(4BT+1\) forms and at most \(L\) marked
-literals. The cost is at most
+Fix a successful mask at rate \(p_l\). The mask determines which
+units are touched. For \(\pi\) take their marked parities, adjoining
+the marked part of the external parity in~\eqn{6} only if it increases
+the rank. The unit supports are nonempty and disjoint, so a dependent
+external form is their linear combination. In~\eqn{8} the offset \(O\)
+consists of the fixed shift and the later masked rows. It is jointly
+independent of \(X,D_l\), which are independent of one another.
+Averaging over \(Y=X\oplus O\) and \(D_l\) with this mask fixed,
+we pay for at most \(4BT+1\) forms and \(L\) marked literals. The cost is at most
 \[
 2^{4BT+1}\big(u_C 2^L\delta_m+2\sqrt\Delta\big).
 \]
@@ -891,16 +929,19 @@ Otherwise pair consecutive touched transpositions greedily within the runs separ
 touched cycles or word boundaries. There are at least \(T/256\) pairs, since their number is
 at least \((T/64-2T/512-r)/2\). The interiors are disjoint and entirely untouched.
 
-Choose \(64r\) of these pairs with least interior weight at rate \(p_l\). Their \emph{total}
-interior weight is at most
+Using only the mask and the fixed words, choose the \(64r\) pairs of
+least interior weight at rate \(p_l\), breaking ties by position before
+observing \(Y\). Their \emph{total} interior weight is at most
 \begin{equation}\label{eq:12}
 \frac{64r}{T/256} BT=16384r B<T.
 \end{equation}
 An interior consists of whole units of the normalized word, so its weights are measured in
 that same frame. Taking a sublist cannot increase the sum.
 
-\paragraph{A convex combination of shorter tests.} Drop the other contractions. The product of
-the \(64r\) bounds~\eqn{9} equals the expected indicator that every pair independently
+\paragraph{A convex combination of shorter tests.} The remaining factors
+have norm at most one, so discarding their contractions gives an upper
+bound. The product of the \(64r\) bounds~\eqn{9} equals the expected
+indicator that every pair independently
 selected with probability \(1/8\) satisfies its indicated point transition. This is an
 auxiliary expansion with nonnegative weights summing to one. Fewer than \(r\) pairs are
 selected with probability at most \(2^r(15/16)^{64r}\le 2^{-4r}\), by applying Markov to
@@ -919,10 +960,10 @@ and has at most \(r\) words. The fair requirements are independent and each has 
 most \(1/2\). The upper bound is therefore \(2^{-r}p_C\) plus the right side of~\eqn{11} at
 \(j=l\).
 
-There is only one copy of that error even after averaging over all subsets. Neither the choice
-of pairs nor the selection of the auxiliary subset exposes later randomness.
+Since the subset weights sum to one, averaging charges the later error
+only once. Neither the pairs nor the auxiliary subset reveal later randomness.
 
-\paragraph{Combining errors.} The relative costs from~\eqn{10}, bad masks, \(c_0^{T/512}\),
+The relative costs from~\eqn{10}, bad masks, \(c_0^{T/512}\),
 \(2^{-4r}\) and \(2^{-r}\) sum to at most \(2^{-z_0}\). Indeed \((7/8)^8<1/2\),
 \(T/4096>4z_0\) and \(r=16z_0\). In the mixed comparison \(4BT+1\le L\) and \(P_0\ge4096h\),
 so \(2^{4BT+1+L}\delta_m u_C\le 2^{-512hL}u_C\). All remaining absolute costs are at most
@@ -932,7 +973,7 @@ so \(2^{4BT+1+L}\delta_m u_C\le 2^{-512hL}u_C\). All remaining absolute costs ar
 \]
 This proves~\eqn{11} by backward induction and proves \lem{4}. \hfill\qedsymbol
 
-\section{Two translated evaluations of ordinary width three}\label{sec:5}
+\section{A shared input for two width-three computations}\label{sec:5}
 
 Let \(F\) be a conjunction of ordinary three-state tests on at most \(M\) disjoint intervals.
 Use a common list of programs for the two copies. Let \(H\) be a conjunction of at most two
@@ -947,15 +988,18 @@ For \(f=F_z\) or \(f=F_z F_{z'}\), with \(p=\E_U H\),
 \end{equation}
 \end{lemma}
 
-The challenge lies in a long sequence of layers at which a nonpermutation
-can be chosen. We read the last part of each word only as far as needed
-to erase its starting state, using a common budget across words.
-Inside the retained pieces we list the exceptional gaps between resets.
-A correct list reduces the computation to permutation products and affine
-bits. We use an extension from each list because a test for the
-\emph{absence} of further exceptions could itself be expensive.
-The construction uses the clean intervals of Peng and Wu~\cite{pwhit}
-and the backward analysis with literal probabilities of Kintali~\cite{kintali}.
+The two evaluations use the same input. A bound on the law of each
+terminal map separately would lose this dependence. Equal shifts
+already give the single-copy case by Boolean idempotence.
+
+A long word can offer many opportunities for a nonpermutation step.
+We read only enough of its suffix to erase the start, sharing one
+budget across words. Inside each retained piece we record exceptional
+gaps between resets. Testing for the absence of additional gaps could
+itself be expensive. We therefore extend the readout for each proposed
+list to all inputs. The construction adapts the clean gaps of Peng and
+Wu~\cite[Section~5.2, Lemma~5.2]{pwhit} and Kintali's backward scan and
+literal weights~\cite[Sections~2.1--2.6]{kintali}.
 
 \subsection{Forgetting the starts of several words}\label{sec:5.1}
 
@@ -984,7 +1028,8 @@ Markers have distinct starts and distinct ends by minimality. At most three cros
 between layers. Indeed record on each two-ended witness the transported missing point at the
 cut. For two equal records one could splice the later start with the earlier end, giving a
 strictly smaller dangerous interval. The order of ends agrees with the order of starts by
-noncontainment, so the splice is valid.
+noncontainment. The splice witnesses existence, so its two parts may
+come from different input tapes.
 
 At a layer at most three earlier markers cross the cut immediately
 before it and at most one marker starts there. Thus greedy interval
@@ -1018,15 +1063,16 @@ Since \(j-1<l_i\),~\eqn{14} gives
 \]
 The same necessary condition holds for \(f_i-f_{i,j-1}\).
 
-\paragraph{Stopping at the first budget crossing.}
 Expand the product of the telescopes \(f_i=\sum_{j=0}^{l_i}D_{i,j}\) in interval order,
 retaining terms with total index at most \(K\). At a partial sum \(s\le K\) the unexpanded
 tail of the next factor, if present, is exactly \(f_i-f_{i,K-s}\), with crossing index
 \(K-s+1\). Leave later factors intact on this branch. Here and below the crossing is used only
 when its index is at most \(l_i\). The absolute remainder is bounded by the sum of products of
 the \(A_{i,j}\) for the positive indices through each first crossing, whose total index is
-\(K+1\). By independence on disjoint intervals the fair expectation of each such majorant is
-at most
+\(K+1\). Even one positive index can cause the crossing. If \(r_+\)
+indices are positive, the exponent in their product involves
+\(\sum_{j_i>0}(j_i-1)=K+1-r_+\ge K+1-M\).
+By independence on disjoint intervals its fair expectation is at most
 \[
 2^M\exp(-1024(K+1-M)/80).
 \]
@@ -1091,9 +1137,11 @@ This estimate allows the two copies to share arbitrary numbers of prescribed bit
 
 \subsection{What can be read from a proposed list}\label{sec:5.2}
 
-For any function of the retained maps of modulus at most one, define extensions of modulus at
-most one \(f_A\) agreeing with that function whenever the actual list is \(A\). An infeasible
-list has extension zero.
+A list \(A\) is feasible if it is the entire list of exceptional gaps
+on some input. For a function of the retained maps of modulus at most
+one, we construct \(f_A\) of modulus at most one agreeing with the
+function whenever the actual list is \(A\). Set \(f_A=0\) for an
+infeasible list.
 
 For a feasible list we describe the extension once for that list, without reference to larger
 lists used later. At a recorded gap, read both reset labels where real, use the prescribed
@@ -1113,9 +1161,9 @@ by permutations. A collapse at the next reset would give a dangerous
 gap and hence a contained marker. This conclusion holds for
 \emph{every} assignment with no exceptional gap inside that bridge.
 
-\paragraph{Why a bridge needs just one bit.}
-Its orientation is an affine bit on this domain in the following precise sense. Encode an
-optional skip as one. Replacing any skip by a reset subdivides a marker-free gap into
+A single affine bit specifies the orientation of this bijection.
+Work in one translated copy and encode an optional skip as one.
+Replacing a skip by a reset subdivides a marker-free gap into
 marker-free gaps. Choices at pure layers and labels of compulsory resets are unrestricted.
 Consequently the domain is a union of coordinate subcubes through the same origin, using the
 skip convention.
@@ -1143,14 +1191,16 @@ The bridge starts just after its left reset and includes its right reset.
 The next recorded gap therefore starts from the right image pair.
 If the gaps share a reset, apply it once and omit the bridge.
 
-These rules specify \(f_A\) by extending each bridge formula and using arbitrary defaults for
-infeasible endpoint labels. Construct the extension for \(A\) on its
-original bridge domain \emph{before} imposing any extra literals.
+These rules specify \(f_A\), with arbitrary defaults for infeasible
+endpoint labels. Extend each bridge on its own copy first, using
+the origin in that copy's skip coordinates. Only then impose the other
+copy's conditions. No common origin for both copies is needed.
 When a larger list \(I\supseteq A\) is required to occur, branch on
 its real endpoint choices and substitute these and its interior
 literals into that same extension. Substitution preserves affinity
 even if the restricted cube misses the original domain entirely.
-This keeps \(f_A\) independent of \(I\) in~\eqn{17}.
+Thus the extension for \(A\) is independent of the larger list \(I\),
+as needed for inclusion--exclusion.
 Each recorded permutation word then has constants at the slot
 positions. In each copy the recorded word spans are disjoint apart from fixed ends. There are
 at most \(|A|\) such products and at most \(|A|\) bridge bits, up to harmless empty intervals.
@@ -1175,11 +1225,13 @@ product pair therefore has data \((\epsilon,t_1,t_2)\). For each \((\alpha,\alph
 the pair maps to a single \(S_3\) word with data \((\epsilon,\alpha t_1+\alpha' t_2)\). This
 respects multiplication since the two signs agree at each letter.
 
-The common sign is an affine parity sign. To expand any bounded readout, use the characters
+The common sign is an affine parity sign. For a bounded readout use the Fourier basis
 \[
 \epsilon^j\exp(2\pi i(\alpha t_1+\alpha' t_2)/3),\qquad j=0,1
 \]
-on the formal 18-element data set. Their coefficients have modulus at most one. The phase is
+on \(\{\pm1\}\times\F_3^2\) with its componentwise group law.
+This expansion uses only the product set, irrespective of the
+composition law for the maps. The coefficients have modulus at most one. The phase is
 the value at the image of \(0\) under that single word of a function on three points.
 Expanding in three point indicators and using the identity at the end of \sect{4.3} costs at
 most three in absolute coefficient sum.
@@ -1247,14 +1299,16 @@ The binary logarithm of the fair truncation cost before multiplying by \(p\) is 
 
 \section{Retaining the excursion probability under averaging}\label{sec:6}
 
-We next fix the row \(S\) and average only over the indexed tree. A bound
-on the resulting absolute error will allow the incoming state at a cut
-to depend on \(S\).
+We first average over the indexed tree with \(S\) fixed. Our target
+is the mean over \(S\) of the absolute conditional error. This lets
+the incoming state at a cut depend on \(S\). The comparison for two
+translations in \lem{5} controls the square of the conditional mean.
 
 Let \(E\) be one two-live test, possibly the concatenation of tests on disjoint intervals, and
 let \(F\) be a conjunction of at most \(M\) disjoint ordinary three-state tests off those
 intervals. No independence is presumed for the generator's outputs there. Write \(p=\E_U E\),
-\(\mu=\E_U EF\), \(A(x)=\E_Z (EF)(x\oplus Z)\). We claim
+\(\mu=\E_U EF=p\E_U F\) by disjointness, and
+\(A(x)=\E_Z (EF)(x\oplus Z)\). We claim
 \begin{equation}\label{eq:18}
 \E_S |A(S)-\mu|
                       \le 2^{2-c/2}p+2^{2-\tau L/2}.
@@ -1285,7 +1339,7 @@ Now \(D\ge\tau/2\), so Cauchy--Schwarz and the square-root bound for a sum give~
 including \(p=0\). Using the single-event probability in place of the intersection would have
 left a term proportional to \(\sqrt p\).
 
-\section{Two distinguished states and a signed expansion}\label{sec:7}
+\section{A signed expansion about two distinguished states}\label{sec:7}
 
 We now locate the excursions described in \sect{1.1}. The two distinguished
 states will be chosen by running the program on fair bits. The signed
@@ -1370,9 +1424,11 @@ F_{j,x}=F^i_{j,x}+
    \sum_{s>j} L^i_{j,x,s}
        \big(F_{s,\bar i_s}-F_{s,i_s}\big).
 \end{equation}
-Use the hybrids that reroute the first \(s-j\) steps, then run the original suffix. Subtract
-consecutive hybrids. Earlier flags are allowed in the prefix, and the two continuations after
-the flag use the very same future tape.
+Let \(H_s\) be the answer after rerouting the first \(s-j\) steps and
+running the original suffix. Then \(H_{s-1}-H_s\) is zero unless
+step \(s\) raises a flag. On a flag, the two hybrids continue from
+\(\bar i_s\) and \(i_s\), respectively, on the same future tape.
+Earlier flags are allowed. Summing these differences gives~\eqn{21}.
 
 Split \(L^i_{j,x,s}\) by the last visit of \(R^i\) to \(i_t\) before \(s\). Its terms are exactly
 \begin{equation}\label{eq:22}
@@ -1397,7 +1453,6 @@ continuations. Thus the extra no-prior-visit alternative is possible only for th
 Stop when \(h\) flags have been specified, leaving the actual answer at that depth unexpanded.
 The process is a finite identity even if the end of the interval occurs earlier.
 
-\paragraph{The form of a term.}
 Every completed term at depth \(j<h\) is, up to sign, \(EF\) as in~\eqn{18}. There are \(j\)
 successive two-live excursions and at most \(j+1\) ordinary three-state portions (the reaches
 and the final rerouted answer). They occupy disjoint input segments. Empty reaches are
@@ -1443,12 +1498,12 @@ defining inequality for \(h\). This proves \lem{7}. \hfill\qedsymbol
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 The seed calculation is in \sect{1.2}, and \sect{2.2} covers the ordinary tree.
-On the main branch we partition the tape from the end, where the
-terminal set is fixed. Enough contraction makes the starting
-distribution immaterial. Between contractions we invoke \lem{7}.
+On the main branch we work from the right because this keeps the
+terminal column fixed. Enough contraction makes the starting distribution
+immaterial. Between contractions we invoke \lem{7}.
 
-Scan from the right, taking the shortest remaining suffix whose fair matrix has
-\(\kappa\le1-\gamma\), then restart on the unscanned prefix. Stop after \(m_*=2048(b+8)\)
+Take the shortest suffix whose fair matrix has \(\kappa\le1-\gamma\)
+and repeat on the remaining prefix. Stop after \(m_*=2048(b+8)\)
 completed pieces or when no such suffix remains. In the latter case keep the final unscanned
 part as well.
 
@@ -1487,9 +1542,13 @@ test-specific offset or choice of cut is encoded in a seed.
 
 \section{Comparison with related generators}\label{sec:9}
 
-\subsection{Transformation laws, hitting and spectral expansion}\label{sec:9.1}
-\paragraph{Two-sided estimates.}
-At ordered width three, Meka, Reingold and Tal~\cite[Theorem~1]{mrt}
+Even full information about a single terminal transformation can
+miss the joint event in~\eqn{13}. The distinctions that matter here
+are the number of evaluations on the same input and the way their
+probabilities enter the error.
+
+\subsection{Laws of transformations, hitting and spectral expansion}\label{sec:9.1}
+At ordered width three, Meka, Reingold, and Tal~\cite[full version, Theorem~1]{mrt}
 give seed length
 \(\widetilde O(\log(n/\varepsilon))+O(\log n\log(1/\varepsilon))\).
 Kintali~\cite[Theorem~1]{kintali} obtains
@@ -1503,13 +1562,13 @@ Theorem~1 approximates the full three-state transformation in total
 variation to \(L^{-A}\) in every order with \(O_A(L)\) bits.
 
 Regularity also makes a difference at width four.
-Braverman, Rao, Raz and Yehudayoff~\cite{brry} give a seed bound of
+Braverman, Rao, Raz, and Yehudayoff~\cite{brry} give a seed bound of
 \(O(L(\log(2L)+\log(1/\varepsilon)))\) at fixed regular width.
 In the regular case of~\cite[Part IV, Theorem~2]{pwthree}, each
 output state has total indegree two across both letters. This allows
 individual collisions but rules out a common reset to one state.
-The finite-monoid result there also has a restriction. For example,
-on four points take the idempotents \(e=(1,2,1,2)\) and
+The finite-monoid result there also has a restriction. In the full
+transformation monoid \(T_4\) take the idempotents \(e=(1,2,1,2)\) and
 \(f=(4,3,3,4)\), in image notation. Both have rank two, as does
 \(f\circ e\), but \(f\circ e\) interchanges \(3\) and \(4\).
 They violate the idempotent condition of Part IV, Theorem~1,
@@ -1518,15 +1577,18 @@ consists of all maps of at most its rank. Indeed composition cannot
 raise rank, and a map of smaller or equal rank factors through it
 by choosing one preimage for each required label.
 
-In~\eqn{13} we need a joint estimate for two translations of the
-\emph{same} program evaluated on a shared input, together with an
-event whose probability enters the error bound. A guarantee for
-individual transformations does not give this comparison by
-independence. The order of permutation factors also matters.
-Kintali~\cite[Theorem~1]{mz} exhibits a source with small binary bias
-and control of linear tests modulo three for which an ordered
-three-state permutation program distinguishes the XOR of two
-independent copies. The common sign in \sect{5.3} permits us to keep
+A transformation law controls acceptance for every fixed start.
+In~\eqn{13} two translations of the same program share the input,
+and the probability of a third event scales the error. Multiplying
+the two marginal laws would discard precisely this dependence.
+
+The order of permutation factors matters too.
+Kintali~\cite[Theorem~1]{mz} constructs one source with small binary
+bias and small discrepancy for each residue of every linear sum
+modulo three, relative to fair input. An ordered three-state permutation
+program accepts the XOR of two independent copies with probability one
+but accepts a fair input with probability close to \(1/3\).
+The common sign in \sect{5.3} permits us to keep
 the order of the factors.
 
 \paragraph{Hitting and error reduction.}
@@ -1535,15 +1597,19 @@ At width four, Doron and Hoza~\cite[Theorem~1.5]{dh} show that a
 using \(\widetilde O(\log^c n)\) bits, \(1\le c<2\), implies an
 ordered width-four hitting set with seed length
 \(\widetilde O(\log^c n+\log n\log(1/\varepsilon))\).
-Their Theorem~1.6 reduces two-sided fooling at width three to
-fooling width-six permutation programs at the smaller error
-\(\delta=\varepsilon^{C\log\log(n/\varepsilon)}\), for an absolute
-\(C>0\) and \(0<\varepsilon<1/\log\log n\) in their range. Krak~\cite[Theorem~1.5]{krak}
-hits ordered width-four programs of density above \(\varepsilon\) with
+Their Theorem~1.6 starts with generators for ordered width-six
+permutation programs at every error \(\delta\in(0,1)\). For
+\(0<\varepsilon<1/\log\log n\), it gives two-sided fooling at
+ordered width three using the seed length at
+\(\delta=\varepsilon^{C\log\log(n/\varepsilon)}\) plus
+\(\widetilde O(\log(n/\varepsilon))\) bits, for an absolute \(C>0\).
+Krak~\cite[Theorem~1.5]{krak}
+hits ordered width-four programs of density above \(\varepsilon\)
+for \(n\ge4\) and \(0<\varepsilon<1\) with
 \(O(L^{3/2}\sqrt{\log(2L)}(1+\log(1/\varepsilon)))\) bits.
 Peng and Wu~\cite[Theorem~1.1]{pwhit} give \(O_c(L^{3/2})\) bits for
-hitting at density \(n^{-c}\) for fixed \(c>0\). Each of these hitting
-guarantees asks for at least one accepting seed. Theorem~\ref{thm:main}
+hitting at density at least \(n^{-c}\) for fixed \(c>0\). Each hitting result
+guarantees at least one accepting seed. Theorem~\ref{thm:main}
 estimates the fraction that accept.
 
 \paragraph{A limitation of spectral estimates.}
@@ -1557,20 +1623,20 @@ of \sect{2.2}, and~\eqn{1} adds independent rows. Neither of the
 entropy bounds below assumes a guarantee for a family of expanders.
 
 \subsection{A four-state path outside a restricted theorem}\label{sec:9.2}
-The research note hosted by Hoza~\cite{narrow} treats two-live survival
-in Result B. Its Result C proposes an arbitrary width-four hitting
-set with \(O(L\log^2(2L)+L\log(1/\varepsilon))\) seed bits.
-Theorem D on p.~7 gives seed length \(O_{w,t,A}(L^2/\log L)\) and
+The unsigned research note hosted by Hoza~\cite{narrow} states a
+two-live survival estimate in Result B. Result C proposes a width-four
+hitting set with \(O(L\log^2(2L)+L\log(1/\varepsilon))\) seed bits.
+Separately, Theorem D on p.~7 states a seed bound \(O_{w,t,A}(L^2/\log L)\) and
 error \(2^{-\Omega(L^{2/3})}\) for fixed width under a condition on
 every positive-probability path through the children of every internal
 node. Its example on p.~10 outside this condition uses five states.
 A literal prefix and a counter give a four-state example.
 
-In the notation of this subsection put \(r=\lfloor L^{1/3}\rfloor\)
-and \(H_0=L/r\). Fix the note's constants \(t,A\). Pad by identities
-to the next power of \(r\). For large \(n\) the root's first child
-lies wholly in the original input, and its own children have length
-at least \(n/r^2\). Use that child as parent. In
+Write \(r=\max\{2,\lfloor L^{1/3}\rfloor\}\) and \(H_0=L/r\).
+Fix the note's integer \(t\ge1\) and real \(A\ge0\). Pad by identities
+to the least power \(N'\) of \(r\) at least \(n\). Since \(n\le N'<rn\),
+the first child of the root lies wholly in the original input. Its
+children have length \(N'/r^2\ge n/r^2\). Use that child as parent. In
 \(j=\lfloor\sqrt r\rfloor>t\) of its children, require
 \(\lceil2H_0\rceil\) specified ones followed by Hamming weight zero
 modulo three on \(m=6\lceil L^2/6\rceil\) fresh bits. These tests fit
@@ -1607,22 +1673,24 @@ and the literal factors have norm one. Removing at most \(t\) rare
 indices still leaves at least one such factor of large norm.
 \item The whole path has mass
 \(p^j=2^{-\Theta(H_0\sqrt r)}=n^{-o(1)}>n^{-10}\) eventually.
-Taking at most \(t\) factors and raising each probability to at least
-\(1/n\) can only increase the product.
-\item Any path preserving the parent endpoints must retain all \(j\)
-active transitions below \(2^{-H_0/(4r)}\). The allowed \(t-1\)
-exceptions cannot suffice.
+For any set \(I\) of at most \(t\) children with path probabilities
+\(p_i\), the adjusted product \(\prod_{i\in I}\max\{p_i,1/n\}\)
+is at least the whole path mass.
+\item A positive-probability path with the same two parent endpoints
+must coincide with this path. All \(j\) active transitions have
+probability below \(2^{-H_0/(4r)}\), so retaining at most \(t-1\)
+of them and replacing the rest by transitions at or above the
+threshold is impossible.
 \end{enumerate}
 Theorem~\ref{thm:main} permits these tables without a path condition.
 
 \section{The entropy cost of fair subcubes}\label{sec:10}
 
-We turn to the dependence on error. One way to estimate a product of
-three-cycles is to make some input bits conditionally fair and then
-take the absolute value of the resulting average. How much entropy
-must a single generator supply if this argument works on every
-support? A modulo-three counter already tests the cost, with no
-rare event or nonpermutation letter.
+The residue counter above already illustrates a cost of high precision.
+One can expose part of the tape, average the product of three-cycles
+over the remaining nearly fair bits and take absolute values. How
+much entropy must a single generator supply for this argument to
+work on every support?
 
 In this section and the next, \(X\) denotes the \emph{whole} output of
 an arbitrary generator. The only assumption on its implementation is
@@ -1707,14 +1775,15 @@ For any half \(A\) of \(F\), the chain rule gives
  \sum_{i\in F\setminus A} H(X_i\mid X_{F\setminus\{i\}}).
 \]
 Averaging over uniform halves gives a drop of at least \(t/2\).
-Write \(J_0=\lfloor\log(n/m_0)\rfloor\). If \(J_0<1\) the claim is
-immediate. Otherwise take successive uniform halves from size
-\(m_0 2^{J_0}\) down to \(2m_0\). The final projection itself has
-entropy at least \(t\). Telescoping gives the stronger estimate
+Write \(J_0=\lfloor\log(n/m_0)\rfloor\). When \(J_0<1\),
+\eqn{25} follows from \(s\ge0\). For \(J_0\ge1\), start at size
+\(m_0 2^{J_0}\) and take \(J_0-1\) successive uniform halves.
+The last projection, of size \(2m_0\), itself has entropy at least
+\(t\). Including it even when there are no halvings gives
 \[
                s\ge H(X)\ge (J_0+1)t/2 .
 \]
-This argument works for every positive \(t\) in place of \(t\ge8\).
+For a nonempty list this stronger estimate holds for every positive \(t\).
 \end{proof}
 
 \paragraph{Consequences for sparse rows.} For \(1\ll b\le n/4\),
@@ -1723,28 +1792,30 @@ least \(b\), take \(m_0=b\) (decreasing \(t\) to at most \(b\) if needed).
 This gives \(\Omega(b\log(n/b))\) bits. At \(b=\Theta(L)\) it gives
 \(\Omega(L^2)\).
 
-For a word consisting only of optional three-cycles on \(F\), all units are single bits. In the
-comparison with \(H=1\) in~\eqn{8}, expose every other row and the selected mask. The toggles
-have the law of the projection of the selected row, up to translation. A comparison uniform
-over bounded tests of those toggles, allowing the test to depend on the baseline, bounds the
-average conditional total variation. On unsuccessful masks expose the entire tape. The
-absolute-value argument at the cycle step then uses exactly the two costs in~\eqn{24}, or
-larger upper bounds for them. The signed contraction bound \(7/8\) would only increase the
-charge.
+For a word of optional three-cycles on \(F\), all units are singletons.
+In~\eqn{8} take \(H=C=1\). Expose the selected mask and all rows
+except its independent additive row. This fixes the baseline and
+every unmarked bit. Given a successful mask the toggles have the
+projected row law. Uniformity over baseline-dependent bounded tests
+bounds the average conditional total variation by taking the sign of
+the difference of the two conditional masses. On failure expose the
+entire tape. Taking absolute values at the cycle step then incurs the
+two costs in~\eqn{24}, or larger upper bounds for them. Using the signed
+contraction bound \(7/8\) would only increase the charge.
 
-When the word is short \sect{4.3} uses a direct expansion. One can omit all
-sizes up to \(m_0=\mathrm{poly}(L)\), or even \(m_0=\lceil n^{1-\delta}\rceil\)
-for fixed \(0<\delta<1\),
-without losing the quadratic conclusion for \(t=\Theta(L)\). If only a scalar Fourier
+For short words \sect{4.3} uses a direct expansion. At \(t=\Theta(L)\)
+one may omit sizes up to a polylogarithmic \(m_0\ge t\), or even
+\(m_0=\lceil n^{1-\delta}\rceil\) for fixed \(0<\delta<1\), without
+losing the quadratic conclusion. If only a scalar Fourier
 comparison is proved and it does not supply the joint or conditional assertion,~\eqn{25} need
 not apply.
 
 \subsection{Attaining the bound at logarithmic precision}\label{sec:10.1}
-For \(t=\Theta(L)\), we give one law satisfying~\eqn{24} simultaneously
-for every \(F\) of size at least \(t\) using \(O(L^2)\) bits.
-Use \(C_0=2^{16}\) in this construction.
+For positive integers \(t=\Theta(L)\), one law satisfies~\eqn{24}
+simultaneously for every \(F\) of size at least \(t\) using \(O(L^2)\)
+bits. Put \(C_0=2^{16}\).
 
-Set \(k=2\lceil 4t\rceil\). Draw \(k\)-wise independent uniform
+Set \(k=8t\). Draw \(k\)-wise independent uniform
 \(L\)-bit priorities at the \(n\) coordinates by evaluating a
 polynomial of degree less than \(k\) with independent uniform
 coefficients at distinct points of a binary field of dimension the least power of two at least
@@ -1759,14 +1830,16 @@ offset. The two polynomials cost \(O(tL)\) bits and the small-bias fields cost
 
 For \(m=t\), expose all randomness except that last polynomial. Then \(K=t\) and \(d=0\) exactly.
 
-For \(m>t\), include the last polynomial in the exposure and choose a small-bias row as
-follows. If \(m<C_0t\), take the all-marked level. Otherwise choose the rate with mean
-\(\mu\in[C_0t,2C_0t)\) on \(F\).
+For \(m>t\) include the last polynomial in the exposure. If
+\(t<m<C_0t\), take the all-marked row. Then \(K=m\) deterministically.
 
-For its count \(V\), the \(k\)-th centered moment agrees with that of independent Bernoulli
-trials. For \(|u|\le1\) their centered exponential moment is at most \(\exp(\mu u^2)\) by
-\(e^u-1-u\le u^2\). Since \(|x|^k\le k!(e^{ux}+e^{-ux})/u^k\) for \(u>0\), using
-\(u=\sqrt{k/\mu}\) gives
+In the remaining case \(m\ge C_0t\), choose a rate with mean count
+\(\mu\in[C_0t,2C_0t)\) on \(F\). The \(k\)-th centered moment of
+its count \(V\) agrees with that of a sum of independent Bernoulli
+trials. For the independent sum the centered exponential moment is
+at most \(\exp(\mu u^2)\) for \(|u|\le1\), by \(e^u-1-u\le u^2\).
+Using \(|x|^k\le k!(e^{ux}+e^{-ux})/u^k\) with
+\(u=\sqrt{k/\mu}\le1\) and transferring just the \(k\)-th moment gives
 \[
 \Pr[|V-\mu|\ge\mu/2]\le 2(2e\sqrt{k/\mu})^k<2^{-2t-3}.
 \]
@@ -1855,8 +1928,9 @@ The edge estimate from the proof of Theorem~\ref{thm:counter} gives
       =\mathcal E(V_i)\le H(V_i)\le s .
 \end{equation}
 Draw independent uniform nonzero forms \(R_j\) and set \(B_j=R_jV_j\).
-For each \(i\), choose a pairing \(\pi_i\) using only \(R_{-i}\),
-scaling its mass down to exactly \(1/2\). Write
+For each \(i\), choose \(\pi_i\) using only \(R_{-i}\) and scale its
+mass down to \(1/2\). Holding back \(R_i\) lets us test the change
+in child \(i\) with an independent form. Write
 \(\langle f\rangle_i=\E_R\int f\,d\pi_i\).
 We first bound the average number \(k(v,w)\) of children on which
 the endpoints differ.
@@ -1869,13 +1943,15 @@ parity check with probability at most \(1/2\), by counting the forms
 in its annihilator. Hence all sibling checks pass with probability
 at most \(2^{1-k(v,w)}\). For every realization of the forms,
 \(\pi_i(v,w)\le\min(\mu(v),\mu(w))\), and this mass is zero if
-any check fails. Since
+any check fails. Bounding the first minimum by either endpoint mass
+and the second by the opposite conditional probability gives
 \[
  \min(\mu(v),\mu(w))\min(r_i(v),r_i(w))
  \le \min(p_i(z),p_i(z'))r_i(v)r_i(w),
 \]
-summing over extensions at each oriented edge and using~\eqn{28}
-yields
+where we use the smaller of the two resulting bounds. On each side
+the conditional probabilities sum to one over all extensions of the
+child string. Summing at each oriented edge and using~\eqn{28} yields
 \[
  \big\langle 2^{k-1}\min(r_i(v),r_i(w))\big\rangle_i\le s .
 \]
@@ -1943,12 +2019,15 @@ For example, take a uniform baseline \(Y\) and two marked positions, one in the 
 in a sibling. Use that sibling coordinate as its form. Independently of \(Y\), draw a fair
 sibling toggle \(R\) and a child toggle \(U\) equal to \(R\) with probability \(3/4\) and to
 \(1-R\) otherwise. Replacing \(U\) by an independent fair bit leaves the entire final tape
-uniform in both experiments. Yet the record and \(Y\) recover \(R\), so the test \(U=R\) has
-means \(3/4\) and \(1/2\). This distinguishes the two comparisons even with zero scalar error.
+uniform in both experiments. In the exposed data the record and \(Y\)
+recover \(R\), so the test \(U=R\) has means \(3/4\) and \(1/2\).
+Even zero error on the final tape leaves this difference.
 
-\subsection{From joint replacement to a subcoupling}\label{sec:11.3}
+\subsection{Obtaining a subcoupling by joint replacement}\label{sec:11.3}
 
-Fix \(N,i,R_{-i}\) and write \(B_{-i}=(R_jV_j)_{j\ne i}\)
+To pair outputs we first compare the child toggles jointly with the
+sibling answers in a common experiment. Fix \(N,i,R_{-i}\) and
+write \(B_{-i}=(R_jV_j)_{j\ne i}\)
 for the actual sibling answers. Use \emph{one
 finite experiment for all} \(2^{q-1}\) patterns of \(B_{-i}\). On success, of probability \(m\), the
 exposed data \(Y\) include the mask, a nonempty marked set \(\mathcal T\) in child \(i\) and its
@@ -1986,9 +2065,7 @@ tape measure and hence by the unconditional tape law. Both endpoints have the sa
 baseline, mask and sibling answers, and their child strings differ in one bit. Projecting to
 \(N\) gives the required support with mass at least \(m-2\xi\).
 
-\paragraph{Application to the generator.} Apply this argument to the
-output law in~\eqn{1}. In this paragraph \(T\) is the crossing
-threshold of \sect{1.2}. Put an optional
+For the sampler in~\eqn{1} take \(T\) as in \sect{1.2}. Put an optional
 three-cycle at each position of the chosen child, so all its units
 are singletons. Take \(q=hL\) on the main branch. At child length at
 least \(L\) use the first crossing in \sect{4.2}, which depends on the
@@ -1997,13 +2074,15 @@ marks between \(T/64\) and \(4BT\le L\) child bits. At smaller lengths
 take the all-marked row, with success certain. The choice of row
 only specifies which parts of the same sampler to expose.
 
-Use~\eqn{8} with \(H\) the prescribed sibling record, \(C=1\), and the marked
-child coordinates as the independent singleton forms. Include \(Z\) in
-the independent offset. The exposed data consist of the mask and
-baseline, from which success is determined. They are common to every
-pattern. For each successful mask the estimate holds uniformly in the
-baseline-dependent test. Integrating over successful masks gives~\eqn{29}
-with \(\eta=0\) and \(\zeta=2^L(\delta_m+2\sqrt\Delta)\). Hence
+Fix a successful mask. In~\eqn{8} take \(H\) to test the sibling
+record, \(C=1\), and the marked child bits as the singleton forms.
+The offset includes \(Z\) and every other masked row. This offset,
+the base row and the chosen additive row are mutually independent.
+The exposed data are the mask and the baseline, common to every
+pattern. For each pattern the estimate averages over the baseline
+and the chosen row and is uniform over functions of the baseline.
+Summing over successful masks with their original probabilities gives
+\eqn{29} with \(\eta=0\) and \(\zeta=2^L(\delta_m+2\sqrt\Delta)\). Hence
 \[
 \begin{aligned}
  2^{q-1}\zeta&=2^{q-1+L}(\delta_m+2\sqrt{\Delta})\\
@@ -2017,18 +2096,23 @@ subcoupling vary with the query. Theorem~\ref{thm:sibling} therefore
 gives \(\Omega(hL^2/\log L)\) bits for this law on the main branch,
 matching the order in Theorem~\ref{thm:main}.
 
-For comparison, at fixed error one could take the common bias target
-\(\Delta\) for the mask and sparse row and the shorter direct cutoff \(T\).
-At the first crossing use \(\E_U t^2\le\Delta^2\) in the proof of~\eqn{8}
-and \(\E|t(Y)|\le\sqrt{\E t(Y)^2}\), since there are no prescribed
-literals. This gives a per-pattern cost at most
+At fixed error one can instead give the mask and sparse row the
+common bias target \(\Delta\) and use the shorter cutoff \(T\).
+For \(m\ge T\) singleton units, \(W(p)=mp\), so the first crossing
+has mean in \([T,BT]\). The centered moment bound for the count
+and the transfer for subcubes in \sect{4.2} apply directly. There
+are no collisions or literals, so the bound \(p\le BT/L\) is
+unnecessary. At \(p=1\) the count is deterministic. Below \(T\)
+mark everything. In~\eqn{8} we now have \(\E_U t^2\le\Delta^2\)
+and \(\E|t(Y)|\le\sqrt{\E t(Y)^2}\). The cost per pattern is at most
 \(2^{4BT+1}\sqrt{\Delta^2+\Delta}\).
-Below \(T\) the all-marked row suffices. Even this estimate sums to
-\(o(1)\) at \(q=L\).
+Since \(4BT=O(L^{3/8})\), summing over \(2^{L-1}\) patterns still
+costs \(o(1)\) at \(q=L\).
 
 \subsection{A matching construction for the tree property}\label{sec:11.4}
 
-For \(L\le q\le L^2\), let \(B=2^{\lfloor\log q\rfloor}\) and start at \(2^{-L}\). Multiply
+For \(L\le q\le L^2\), use the local spacing factor
+\(B=2^{\lfloor\log q\rfloor}\) and start at \(2^{-L}\). Multiply
 the rate by \(B\) up to a cap of one, taking all resulting levels. At each level use a fresh
 mask of pairwise independent marks at that density, using two random field coefficients for an
 affine polynomial as in \sect{10.1}. Add an independent \(2^{-1024q}\)-biased row on this mask
@@ -2068,13 +2152,14 @@ needed for this relation.
 \subsection{The size of an absolute remainder}\label{sec:12.1}
 
 The switch example from \sect{1.1} shows that the depth dictated by the factorial in~\eqn{23}
-has the correct order for a uniform bound on the absolute remainder. Here \(h\) denotes any
-candidate truncation depth.
+has the correct order for a uniform bound on the absolute remainder.
+Here \(h\) is any positive integer depth.
 
 For any sufficiently large \(n\), take the largest integer \(m\) with
 \(2^m(m+12)\le n\). Use \(N=2^m\) blocks of length \(m+12\) followed
-by identity layers. Then \(N=\Theta(n/\log n)\), so every \(h\le L\)
-satisfies \(h\le N/2\) for large \(n\). Give each side a home
+by identity layers. Since \(n<2N(m+13)\), we have \(m=\Theta(\log n)\)
+and \(N=\Theta(n/\log n)\). Thus \(h\le L\) implies \(h\le N/2\)
+for large \(n\). Give each side a home
 and a tracking state. A block begins by going to the tracking state of the current side on one
 and its home on zero. In the interior, one preserves the current state and zero returns it
 home. At the last step one sends a tracker to the opposite home and preserves a home, while
@@ -2125,8 +2210,9 @@ of \((1-2z)^j\) at zero, with integral remainder at one, gives
                +(-2)^k\binom jk\rho_j ,
 \]
 where the last term is zero for \(j<k\).
-We have \(\rho_N\le\rho_j\le\rho_k=1\). For \(k=1\) this follows
-from symmetry and the evenness of \(N\). For \(k\ge2\), consider
+For \(k\le j\le N\) we have \(\rho_N\le\rho_j\le\rho_k=1\).
+When \(k=1\) the integral is zero for even \(j\) and \(1/j\) for
+odd \(j\), and \(N\) is even. For \(k\ge2\), consider
 \(\rho_j-\rho_{j+1}\). Its integrand contains the extra factor
 \(2z\). If \(j-k\) is odd, pair \(z\) with \(1-z\) for
 \(0\le z\le1/2\) and use
@@ -2135,8 +2221,15 @@ nonnegative throughout. Also \(\rho_N\ge0\) by the same pairing
 without the extra factor. For \(k\ge2\), splitting at \(1/2\) and
 using \(1-2z\le e^{-2z}\) on the first half gives
 \(\rho_N\le k/(2(N-k))+2^{-k}\le3/4\).
-Averaging the expansion and converting signs to probabilities
-now gives the claimed upper bound on the diameter.
+Put \(\bar\rho=\E[\binom Jk\rho_J]/(\binom Nk u^k)\), with zero
+contribution for \(J<k\). This is a weighted average in \([\rho_N,1]\).
+Taking expectations gives
+\[
+ \Pr[J\text{ odd}]
+ =\tfrac12\left(1-\sum_{i<k}(-2)^i\binom Ni u^i\right)
+   +(-1)^{k+1}2^{k-1}\binom Nk u^k\,\bar\rho .
+\]
+The endpoints therefore differ by at most the claimed diameter.
 
 \emph{Attaining both endpoints.}
 We need two laws on the set of switches, one supported on counts
@@ -2154,28 +2247,34 @@ gives probability \(u^j\) of containing any specified \(j\)-set for
 inversion of those containment probabilities with zero values above
 \(d\). Use \(w_{N,k}\) for the first law.
 
-For the second law take the small-mean extremizer for the all-ones
-event from Berend et al.~\cite[Theorem~2.2]{bekk}. Put mass \(u^k\)
-on the full set and assign each set of size \(j<k\) mass
-\((1-u)w_{N-1,k-1}(j)\), with all other masses zero. To check
-this directly, require a specified position to be absent. The
-remaining measure is exactly \((1-u)w_{N-1,k-1}\). Every prescribed
-\(k\)-set is contained with probability \(u^k\). Descending from
-\(k\) to zero, split according to one further position to get
-\(u^{j+1}+(1-u)u^j=u^j\).
+For the second law put mass \(u^k\) on the full set and give each
+particular set of size \(j<k\) mass \((1-u)w_{N-1,k-1}(j)\).
+All other masses vanish. For \(k=1\) we simply choose the full set
+with probability \(u\) and the empty set otherwise. For \(k\ge2\)
+this is the all-ones extremizer of Berend et al.~\cite[Theorem~2.2,
+formula~(10)]{bekk}, since \(u=2^{-12}/N\le1/(N-k+1)\).
+
+To check the law directly, restrict to sets missing one specified
+position. The resulting \emph{unnormalized} measure on the other
+positions is \((1-u)w_{N-1,k-1}\). A prescribed \(k\)-set is
+contained only in the full atom, of mass \(u^k\). For \(j<k\),
+split according to the presence of one further position. Descending
+induction gives containment probability \(u^{j+1}+(1-u)u^j=u^j\),
+including total mass one at \(j=0\).
 
 For either law, inclusion--exclusion gives independent Bernoulli
 switches on any \(k\) positions. Fill each block independently
 conditional on its switch, using the fair conditional law. This
-recovers the full uniform marginals and attains both endpoints.
-Mixtures fill the interval between them.
+recovers the uniform law on each set of \(k\) full blocks. Give any
+padding independent fair bits. The two laws attain the endpoints
+\(\bar\rho=1\) and \(\bar\rho=\rho_N\), and mixtures fill the interval.
 
-Compare the moment bounds for the OR of block events under limited
-bit independence in Benjamini, Gurel-Gurevich and Peled~\cite[Section~4.2]{bggp}.
-The obstruction here concerns the information supplied by block
-marginals. The switch parity itself is a read-once polynomial over
-\(\F_2\), for which Meka, Reingold and Tal~\cite[Theorem~3]{mrt} give
-seed length \(\widetilde O(\log(n/\varepsilon))\).
+Benjamini, Gurel-Gurevich, and Peled~\cite[Section~4.2]{bggp} study
+the OR of block events under limited independence of the individual
+bits. Here the test is parity and the marginals specify whole blocks.
+The parity of disjoint ANDs is itself a read-once polynomial over
+\(\F_2\), for which Meka, Reingold, and Tal~\cite[full version, Theorem~3]{mrt}
+give seed length \(\widetilde O(\log(n/\varepsilon))\).
 
 \subsection{The consequence of requiring joint precision at each depth}\label{sec:12.2}
 
@@ -2187,18 +2286,23 @@ length does not avoid the bound.
 
 Suppose that \emph{one law} supplies~\eqn{29} at every node in these levels, for every child
 and every tuple of sibling forms, with \(m\ge3/4\), \(\eta\le1/32\) and \(\zeta\le 2^{-q-4}\).
-Then \(\xi\le1/16\) and \(m-2\xi\ge5/8\). Theorem~\ref{thm:sibling} on these levels gives
-\(\Omega(hL^2/\log L)\) bits if \(q=\Theta(hL)\) and \(1\le h\le L\), since \(\lfloor
-D_0/2\rfloor=\Theta(L/\log L)\).
+Then \(2^{q-1}\zeta\le1/32\), so \(\xi\le1/16\) and
+\(m-2\xi\ge5/8\). For \(q=\Theta(hL)\) with \(1\le h\le L\),
+we have \(\lfloor D_0/2\rfloor=\Theta(L/\log L)\).
+The argument removing the size condition in Theorem~\ref{thm:sibling}
+still applies with fixed constant multiples of \(L\) and \(L^2\)
+as endpoints. The cost on these levels alone is therefore
+\(\Omega(hL^2/\log L)\) bits.
 
-In particular, for a method that both budgets the absolute flag tail in \sect{12.1} and
-supplies this joint guarantee at precision \(q=\Theta(hL)\), taking \(h\) of order
-\(1+b/\log(2+b)\) yields a lower bound of the same order as the seed length in
-Theorem~\ref{thm:main} throughout its subquadratic regime. In such a method, \(s=o(L^2)\)
-requires \(h=o(\log L)\), and hence \(b=o((\log L)\log\log L)\). For example, at
-\(b=\Theta(L)\) this joint guarantee with \(q\asymp L^2/\log L\) alone would cost
-\(\Omega(L^3/(\log L)^2)\) bits. The ordinary quadratic fallback makes no such joint
-comparison.
+In this range \(1\le h\le L\), consider a method that bounds
+the absolute flag tail in \sect{12.1} and requires one law to supply the joint
+guarantee above at \(q=\Theta(hL)\). With \(h=\Theta(1+b/\log(2+b))\) the lower
+bound matches the order in Theorem~\ref{thm:main} throughout its
+subquadratic regime. Such a method needs \(h=o(\log L)\), hence
+\(b=o((\log L)\log\log L)\), to achieve \(s=o(L^2)\). At
+\(b=\Theta(L)\) the joint guarantee with \(q\asymp L^2/\log L\)
+alone would cost \(\Omega(L^3/(\log L)^2)\) bits. The ordinary
+quadratic fallback makes no such comparison.
 
 The connection between the number of flags and the requested joint precision is an explicit
 hypothesis here. An argument that groups many excursion events before making a comparison need
@@ -2212,22 +2316,24 @@ and sufficiently large \(n\), we construct a second explicit
 generator of error at most \(2^{-b}\). Simultaneously for all
 \(2\le q\le L^2\), its projection onto the first child of the root
 has no two support points at distance one. This includes \(q=hL\)
-on the main branch. The same holds for every larger projection
-containing that child.
+on the main branch. The same holds for any projection containing that
+child. The generator also violates the counter hypothesis for every
+nonempty list of sizes prescribed by Theorem~\ref{thm:counter}.
 
 The idea is to output the entire seed first. Two check bits will
 detect every single-bit change in this prefix. The check bits and
 the seed used for the remaining output must nevertheless look fresh
 to a program that has just read the prefix. We exploit the fact that
 at a cut the program can retain only four possible states.
-We use the classical discrepancy bound for inner product
-(see Chor and Goldreich~\cite{cg}). In a different model,
-Mingus~\cite[Theorem~1]{mingus} appends linearly many bits to a
-visible seed against adaptive readers. Here the order is fixed,
-and the two check bits enforce a distance condition.
+We use the Hadamard matrix argument for inner-product discrepancy
+of Chor and Goldreich~\cite{cg}. The visible seed also occurs in a
+different model. For each fixed linear read budget, Mingus~\cite[Theorem~1]{mingus}
+appends linearly many bits against adaptive readers with a suitable
+linear bound on memory. Here the read order is fixed and the two
+check bits enforce a distance condition.
 
-\paragraph{The construction.}
-Let \(s_0\) be the seed length of \(G_{n,b+1}\). Let \(r_0\) be the least
+Let \(s_0\) be the actual seed length of \(G_{n,b+1}\), including
+any clipping. Let \(r_0\) be the least
 power of two at least \(s_0+2b+10\). Use \(4r_0\) fair bits for four
 consecutive strings \(a_1,a_2,a_3,a_4\), viewed as elements of the
 field of dimension \(r_0\) from \sect{2.1}. Write \(x=(a_1,a_2,a_3,a_4)\),
@@ -2302,14 +2408,17 @@ argument even allows \(b=o(n/L^3)\). Indeed
 \(r_0=O(L(L+b))=o(n/L^2)\), and crossing \(h=g\) can occur only
 at \(b=O(g\log(2g))\).
 
-No pair on the first child can satisfy~\eqn{26}. For any nonempty
-family of sizes in Theorem~\ref{thm:counter}, the largest listed
-size exceeds \(n/2\). Take the prefix of that size. Its support
-also has no neighbors. Conditional on any exposure with \(K\ge1\),
-the support occupies at most half the free cube, by pairing along
-one free coordinate. Thus \(d(C)\ge1/2\). When \(K=0\), the term
-\(2^{-K}\) is already one. In both cases~\eqn{24} fails for positive
-\(t\).
+No pair on the first child can satisfy~\eqn{26}. If the list of
+sizes prescribed by Theorem~\ref{thm:counter} is nonempty, its
+largest member \(m_0 2^{\lfloor\log(n/m_0)\rfloor}\) exceeds \(n/2\).
+The prefix of this length contains the visible seed and both checks,
+so its support also has no neighbors. For every exposure outcome of
+positive probability with \(K\ge1\), the complement of the free
+coordinates in this prefix is fixed. Pairing along one free
+coordinate shows that the conditional support occupies at most half
+the cube. Hence \(d(C)\ge1/2\). For \(K=0\) we have \(2^{-K}=1\).
+In either case the integrand in~\eqn{24} is at least one, ruling out
+that estimate for positive \(t\). An empty list imposes no condition.
 
 \paragraph{The nonuniform comparison.}
 If a table is allowed, the same idea uses only \(O(L+b)\) seed
@@ -2340,14 +2449,18 @@ control pairs even when the coupling is chosen after the forms.
 Peng and Wu~\cite[Part I, Theorems C and D]{pwthree} construct particular
 small-bias assignments with a mask independent of the assignment.
 Theorem C gives a modulo-three discrepancy after fair resampling,
-quantified by the number of marked test positions. Under bounds on
-joint inclusions in the mask, Theorem D gives a width-four example
-where fair acceptance tends to one and the probability that any filling
-can succeed tends to zero. In Part III, Section~8, equation~\textup{(10)}
-of that work, a guarantee uniform over remaining words with fair
-completion charges fresh bits per certified round. Adding those charges
-uses independent round seeds. Theorems~\ref{thm:counter}
-and~\ref{thm:sibling} permit arbitrary sharing of seed bits.
+quantified by the number of marked test positions. For each fixed
+integer \(C\ge20\), Theorem D gives a width-four example along an
+infinite sequence of lengths. Under its bounds on joint inclusion
+probabilities in the mask, fair acceptance tends to one while the
+probability that any filling succeeds tends to zero.
+
+Part III, Section~8, equation~\textup{(10)} of that work charges fresh
+bits when a round is certified to error \(2^{-E}\) uniformly over
+remaining words followed by independent fair completion, with at
+least \(2E\) labels available. Adding those charges across certified
+rounds uses independent round seeds. Theorems~\ref{thm:counter}
+and~\ref{thm:sibling} allow arbitrary sharing of seed bits.
 
 It remains open here whether an explicit unweighted generator for
 all ordered width-four programs can use \(o(L^2)\) seed bits at error
@@ -2363,10 +2476,13 @@ evade the hypotheses above.
 Different seed fields are independent. Bits from a single small-bias
 field can be dependent. In \sect{3}, fair completion makes disjoint
 blocks independent on each track. Across tracks we use H\"older.
-In~\eqn{8} the two shifts are fixed before averaging over \(X\).
-The mask in \sect{4.3} is exposed first. The selection of pairs
-uses no interior values, so fixing the selection and the current
-additive row leaves the base and denser rows available for induction.
+In~\eqn{8}, conditional on the chosen mask, \(X,O,D_*\) are mutually
+independent. For the second moment fix \(O\) and both independent
+copies of \(D_*\), average over \(X\), then average over the fixed
+draws. The resulting comparison averages over the baseline. In
+\sect{4.3} the choice of pairs depends only on the mask and the words,
+so fixing it and the current additive row leaves the base and denser
+rows available for induction.
 
 The Parseval calculation in \sect{6} and the cut argument use the
 same law for \(Z\). Excursion probabilities multiply under fair input.
@@ -2423,7 +2539,6 @@ Use the first round fixing \(i\), or the final fill. At rate \(j\),
 add bit \(i\) of \(D_j\) if the \(l_j\)-bit mask block starting at
 \(il_j\) vanishes. Finally follow the path to leaf \(i\) and add its bit.
 
-\paragraph{Resources.}
 Multiplication uses four half-size products and linear extra work
 per call, reusing space. On the main branch, addresses and exponents
 have \(O(L+\log(2L))\) bits. There are \(O(L)\) rounds, rates and levels,
@@ -2468,9 +2583,10 @@ type in a reduced layout with artificial \(n=7,L=4,g=8\), bypassing
 the public branch test. A second evaluation of field products and bit
 streams shares some layout routines. At \(L=256,278,534\) the verifier
 checks unscaled field lengths and totals without allocating the fields.
-Feasible lengths lie below the main cutoff. The all-length statements,
-resource estimates and entropy bounds are analytic. The main branch
-is not tested end to end at the cutoff.
+Feasible lengths lie below the main cutoff. The preceding proofs
+establish the bounds for arbitrary lengths, the resource estimates
+and the entropy inequalities. The finite checks do not run the main
+branch at its cutoff.
 
 \section*{Formalization}
 The Lean 4 companion proves the eight numbered statements,
@@ -2482,7 +2598,7 @@ The formal entropy proofs use seed multiplicities and retain
 the exposure and subcoupling hypotheses. The sharper bounds in
 \sect{4.1} and in the proofs of the two entropy theorems,
 the block-marginal comparison in \sect{12.1} and the separate
-generator in \sect{12.3} are analytic.
+generator in \sect{12.3} are proved in the paper and lie outside the numbered Lean statements.
 
 The formal coordinate theorem identifies the bit computed from
 each seed. The resource bounds in \texttt{binary\_decoder} use a
@@ -2507,12 +2623,12 @@ Simple constructions of almost \(k\)-wise independent random variables.
 \doi{10.1002/rsa.3240030308}.
 
 \bibitem{bggp}
-Itai Benjamini, Ori Gurel-Gurevich and Ron Peled.
+Itai Benjamini, Ori Gurel-Gurevich, and Ron Peled.
 On \(k\)-wise independent distributions and Boolean functions.
 Extended abstract, 2012. \doi{10.48550/arXiv.1201.3261}.
 
 \bibitem{bekk}
-Daniel Berend, Philip A. Ernst, Aryeh Kontorovich and Rishi Kumar.
+Daniel Berend, Philip A. Ernst, Aryeh Kontorovich, and Rishi Kumar.
 Exact expressions for the maximal probability that all \(k\)-wise
 independent bits are 1. \emph{Journal of Theoretical Probability},
 39(3), Article 58, 2026. \doi{10.1007/s10959-026-01487-4}.
@@ -2544,12 +2660,13 @@ In \emph{APPROX/RANDOM 2025}, LIPIcs 353, 28:1--28:20, 2025.
 \bibitem{gmr}
 Parikshit Gopalan, Raghu Meka, Omer Reingold, Luca Trevisan, and
 Salil Vadhan. Better pseudorandom generators from milder pseudorandom
-restrictions. In \emph{53rd Annual IEEE Symposium on Foundations of
-Computer Science}, 120--129, 2012. \doi{10.1109/FOCS.2012.77}.
+restrictions. In \emph{2012 IEEE 53rd Annual Symposium on Foundations
+of Computer Science}, 120--129, 2012. \doi{10.1109/FOCS.2012.77}.
 
 \bibitem{narrow}
 \href{https://williamhoza.com/research/ai-generated-proofs/width-4/Branching-Programs.pdf}{\emph{Hitting sets for narrow branching programs}}.
-Unsigned research note hosted by William M. Hoza, December 12, 2026.
+Unsigned research note, \href{https://williamhoza.com/research/ai-generated-proofs/}{posted by William M. Hoza},
+December 12, 2026.
 
 \bibitem{hl}
 William M. Hoza and Zelin Lv.
@@ -2576,17 +2693,18 @@ Shiva Kintali. On the Meka and Zuckerman conjecture.
 Gonen Krak. Beyond width-3: Better hitting set generators for width-4
 read-once branching programs. \emph{Electronic Colloquium on Computational
 Complexity}, \href{https://eccc.weizmann.ac.il/report/2026/225/}{TR26-225}, 2026.
-\href{https://web.archive.org/web/20261005001501id_/https://eccc.weizmann.ac.il/report/2026/225/download/}{Archived report}.
+\href{https://eccc.weizmann.ac.il/report/2026/225/download/}{Report PDF}.
 
 \bibitem{mrt}
 Raghu Meka, Omer Reingold, and Avishay Tal.
 Pseudorandom generators for width-3 branching programs.
-In \emph{51st Annual ACM Symposium on Theory of Computing}, 626--637,
-2019. \doi{10.1145/3313276.3316319}.
+In \emph{51st Annual ACM SIGACT Symposium on Theory of Computing},
+626--637, 2019. \doi{10.1145/3313276.3316319}.
+\href{https://arxiv.org/abs/1806.04256}{Full version}.
 
 \bibitem{mingus}
 Brian Mingus. Imitating randomness with pseudorandomness:
-A restricted analogue of P versus NP. Preprint, 2026.
+A restricted analogue of P versus NP. alphaXiv preprint, December 25, 2026.
 \doi{10.83249/r092-9a92}.
 
 \bibitem{nisan}

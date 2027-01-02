@@ -1,12 +1,12 @@
 # An Explicit Pseudorandom Generator for Width-Four Read-Once Branching Programs with $o(\log^2 n)$ Seed Length
 
-Qian Peng and Peiwei Wu · December 30, 2026 · Source revision of v1.1.1
+Qian Peng and Peiwei Wu · December 30, 2026 · **Version 1.1.3**
 
 Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)
 
-[Revised manuscript](main.tex) · [Formal companion](WidthFour-lean4-e2e.tar.gz) · [Decoder](generator.py) · [Finite checks](verify.py) · [Citation](CITATION.cff) · [Repository](https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Decoder](generator.py) · [Finite checks](verify.py) · [Citation](CITATION.cff) · [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.25762111) · [Repository](https://github.com/zxcipo753/explicit-prg-width-four-robp-subquadratic-seed)
 
-The [archived version](https://doi.org/10.5281/zenodo.25780530) supplies the [original PDF](main.pdf). The revised source includes sharper estimates and a new separation in Section 12.3. The PDF predates those changes. The release identifiers refer to the archived version.
+First released on December 30, 2026 ([v1.0.0](https://doi.org/10.5281/zenodo.25762112); [v1.1.1](https://doi.org/10.5281/zenodo.25780530)). Version 1.1.3 archives the revised manuscript (including the sharpened Section 4.1 and entropy bounds, the Section 12.1 switch-parity bounds, and the Section 12.3 visible-seed separation generator) together with the standalone Python checks and updated Lean 4 archive under the [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.25762111).
 
 ## Result
 
@@ -29,26 +29,34 @@ The seed length is $o(L^2)$ whenever $b=o(g\log_2(2g))$. At error $1/n$ the cons
 
 ## Reading the proof
 
-Section 1.2 specifies the sampler. Sections 4–5 keep literal probabilities in the resampling estimate and share one suffix budget across the three-state computations. Section 6 uses a second moment to preserve the excursion probability. The order of the excursions gives a factorial saving in Section 7. Section 8 completes the two-sided comparison.
+Section 1.2 specifies the sampler. Section 4 preserves the probability of the prescribed bits that a mask leaves untouched. Section 5 bounds the total cost of all surviving suffixes, even if one long suffix uses the entire budget. Section 6 compares two translations of the same computation on a shared input. A second moment keeps the error proportional to the excursion probability, up to an additive term. The chronological order of the excursions yields a factorial saving in Section 7, and Section 8 completes the two-sided comparison.
 
 The entropy results have additional hypotheses.
 
 - Theorem 10.1 bounds the cost of an absolute counter estimate on every support of the prescribed sizes. The exposure can vary with the support. At logarithmic precision this method can require $\Omega(L^2)$ seed bits.
 - Theorem 11.1 fixes one output law on a complete $q$-ary interval tree of depth $D_0=\lfloor\log_q n\rfloor$. At every internal node, for every child and every tuple of nonzero sibling parities, there must exist a subcoupling of mass at least $1/2$ with both marginals dominated by the node law. Each pair differs in exactly one bit of that child and preserves the specified sibling answers. The subcoupling may depend on the node, child and parities. For $L\le q\le L^2$ and large $n$ the seed then has at least $qD_0/100$ bits.
 
-Section 11.3 derives the tree property at $q=hL$ for the main sampler. Its seed length has the right order under this property.
+On the main branch, Section 11.3 derives the tree property for the sampler at $q=hL$. Under that property its seed length has the right order.
 
 The revised proofs give three further estimates. Parseval in Section 4.1 reduces the character count to its square root. With $J=\lfloor\log_2(n/m_0)\rfloor\ge1$, the absolute counter hypothesis implies $s\ge (J+1)t/2$ for positive $t$. The tree hypothesis gives $8s\ge D_0(q-1-\log_2(2s+2))$ even without the size condition on $q$.
 
-Section 12.1 determines the exact range of switch parity probabilities over all laws that agree with uniform input on every $k$ full blocks. Its diameter is within a factor four of the absolute remainder at depth $k$ for the example in that section.
+For the switching example in Section 12.1, let $N$ be the number of blocks. For each $1\le k\le N/2$ the paper determines the exact range of odd-switch probabilities among laws that are uniform on every set of $k$ full blocks. Its diameter is within a factor of four of the absolute remainder at depth $k$.
 
-Section 12.3 constructs a different explicit generator, using a visible seed and two check bits. For $b=O(L)$ and sufficiently large $n$, it retains the two-sided error and seed orders while violating both resampling requirements. The first child of the root has no neighboring support points for any $2\le q\le L^2$. The result leaves the subquadratic seed question at error $1/n$ unresolved.
+Section 12.3 constructs a second explicit generator using a visible seed and two check bits. For $b=O(L)$ and sufficiently large $n$, it attains the same two-sided error and seed orders. For every $2\le q\le L^2$, no two strings in the support projected onto the first child of the root differ in one bit. This rules out the sibling property. It also rules out the counter condition whenever the list of sizes prescribed by Theorem 10.1 is nonempty. The paper leaves the subquadratic seed question at error $1/n$ open.
 
-## Lean 4 formalization
+## Lean 4 proofs
 
-The [reindexed companion](WidthFour-lean4-e2e.tar.gz) contains proofs of Theorems 1.1, 10.1 and 11.1 and Lemmas 2.1, 3.1, 4.1, 5.1 and 7.1. Its `SCOPE.md` maps each statement to its hypotheses and proof. Lemma 5.1 uses a first-collapse count and suffix erasure in place of marker overlap. The entropy bounds retain their exposure and subcoupling hypotheses.
+The Lean 4 development rooted at `WidthFour.lean` proves Theorems 1.1, 10.1, and 11.1 and Lemmas 2.1, 3.1, 4.1, 5.1, and 7.1 against this `v1.1.3` release (`main.tex`, `verify.py`, and `generator.py`). Its `SCOPE.md` maps each statement to its hypotheses and proof. Lemma 5.1 uses a first-collapse count and suffix erasure in place of marker overlap. The entropy bounds retain their exposure and subcoupling hypotheses. The sharper estimates in Section 4.1 and the two entropy proofs, the applications of the entropy criteria, the exact range in Section 12.1, and the construction in Section 12.3 are proved in the paper only.
 
-The eight numbered statements are unchanged. The proof sources, exported declarations and two kernel replay records are those of the [archived version](https://doi.org/10.5281/zenodo.25780530). The current source digest, line references and finite checks are recorded separately from the historical evidence. The sharper inequalities and the constructions in Sections 12.1 and 12.3 have proofs in the paper only.
+The companion archive on Zenodo (`WidthFour-lean4-v113.tar.gz`, 24,828,102 bytes, SHA-256 `60e7e2e5152a7cde43d58a6954f8da0aba2590805a7ef9f33583ea9c817f0a74`, MD5 `b065cdb75555c2a76c918a6b9685f9bb`) packages 173 project modules (177 `.lean` files total), 1,255 public theorem roots, `WidthFour.ndjson.xz`, and two independent kernel replay records verified with standard axioms only (`[Classical.choice, Quot.sound, propext]`), unchanged from v1.1.1 and indexed to the `v1.1.3` release files in `verification.json`.
+
+To verify the archive alongside this repository, extract it into a `lean4/` subdirectory and run the checksum and evidence checks:
+
+```sh
+mkdir -p lean4
+tar -xzf WidthFour-lean4-v113.tar.gz -C lean4
+(cd lean4 && shasum -a 256 -c SHA256SUMS && OMP_NUM_THREADS=1 python3 -I -B -W error check_evidence.py && OMP_NUM_THREADS=1 python3 -I -B -O -W error check_evidence.py)
+```
 
 The proof of `trade_coordinate` identifies the computed bit with the corresponding coordinate of the mathematical generator on every seed. The theorem `binary_decoder` bounds time and work space in the register model, including the cost of scanning a binary precision input most significant digit first, with an end indicator. This model counts the bits needed to determine the precision clipped at $n$. The separate Python checks test finite examples. They give no general equivalence proof for `generator.py`.
 
@@ -73,11 +81,11 @@ The main sampler has a deliberately large cutoff of $g\ge 2^{20}$ and additional
 
 ## Check and rebuild
 
-Run the checksum check on the distributed files before recompiling. The manifest includes the revised source, the archived PDF, both Python files, the formal companion, this guide and the metadata files. On systems with GNU Coreutils, `sha256sum -c SHA256SUMS.txt` is equivalent.
+Check the distributed files before rebuilding. The manifest covers the PDF, LaTeX source, both Python programs, license, citation file, and this guide (the companion Lean 4 archive is verified separately via its own `SHA256SUMS` and Zenodo checksums). The Zenodo metadata is separate. With GNU Coreutils, `sha256sum -c SHA256SUMS.txt` gives the same check.
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt
-OMP_NUM_THREADS=1 python3 -I -B verify.py
+python3 -I -B -W error verify.py
 ```
 
 Keep `generator.py` beside `verify.py`. The verifier checks the SHA-256 digest of that decoder and loads the checked bytes even in isolated mode. The checks use exact arithmetic on finite examples.
@@ -91,7 +99,7 @@ Keep `generator.py` beside `verify.py`. The verifier checks the SHA-256 digest o
 | Section 12.3 | All single-bit changes of the visible seed and all nonconstant characters of the two checks and three inner bits in a four-dimensional field |
 | Appendix A | Decoder clipping at 641 bits, ordinary tree paths, a reduced layout with all field types, unscaled layout sizes and parameter checks |
 
-The small field in the separation test checks the algebra below the dimension needed for the error bound. The reduced layout deliberately sets $n=7,L=4,g=8$ and bypasses the public branch decision. The three full size calculations at $L=256,278,534$ do not allocate the corresponding fields. The all-length proof, the entropy bounds and the resource estimates are analytic. The checks do not exercise the public main branch end to end.
+The small field in the separation test checks the algebra below the dimension needed for the error bound. The reduced layout deliberately sets $n=7,L=4,g=8$ and bypasses the public branch decision. The three full-size calculations at $L=256,278,534$ do not allocate the corresponding fields. The paper proves the general bounds. These tests cover finite instances and do not run the main branch at its cutoff.
 
 The bibliography is included in the LaTeX source. To rebuild separately with Tectonic, run
 
@@ -100,4 +108,8 @@ mkdir -p build
 tectonic --outdir build main.tex
 ```
 
-The [citation file](CITATION.cff) identifies the software. The [Zenodo metadata](.zenodo.json) describes the preprint. The license is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The [citation file](CITATION.cff) identifies the software and the preferred preprint citation. The [Zenodo metadata](.zenodo.json) describes the preprint. The declared license is [CC BY 4.0](LICENSE).
+
+## AI Disclosure
+
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
